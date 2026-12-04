@@ -427,7 +427,7 @@
           <div class="pv-l">PC</div><div class="pv pc" id="pvPc"></div>
           <div class="pv-l" style="margin-top:4px">모바일 · 양옆이 조금 잘려 보여요</div><div class="pv mo" id="pvMo"></div>
           <div class="btn-row">
-            <label class="btn btn-line btn-sm file-btn">사진 바꾸기<input type="file" accept="image/*,.heic,.heif" id="bFile" /></label>
+            <label class="btn btn-line btn-sm file-btn">사진 바꾸기<input type="file" accept="image/*" id="bFile" /></label>
             <button type="button" class="btn btn-ghost btn-sm" id="bNoImg">사진 빼기</button>
           </div>
           <div class="tiny" id="bInfo">${file ? esc(file.name) + " · 사이트에 올릴 때 같이 올라가요" : "캐릭터 이미지 · 권장 크기는 1920 × 780이에요"}</div>
@@ -466,7 +466,7 @@
           info.textContent = err && err.message === "heic"
             ? "HEIC 사진을 바꾸지 못했어요. 휴대폰 설정에서 사진 형식을 '호환성 우선(JPG)'으로 바꾸거나, 캡처한 사진으로 올려 주세요"
             : err && err.message === "read"
-            ? `사진 파일을 읽지 못했어요. 다운로드가 끝났는지 확인하고 다시 골라 주세요 (${err.code || "read"})`
+            ? `휴대폰이 이 파일을 넘겨주지 않았어요 (${err.code || "read"}). 사진 바꾸기를 다시 눌러 '파일'이 아닌 갤러리(사진) 목록에서 골라 주세요`
             : `이 사진은 열 수 없어요 (${f.type || "형식 알 수 없음"}, ${(f.size / 1048576).toFixed(1)}MB, ${(err && err.code) || "decode"}). 이 문구를 Claude에게 알려 주세요`;
           info.classList.add("warn");
         });
@@ -532,6 +532,17 @@
       }
       return null;
     }
+    // 휴대폰에서 파일 읽기가 막힐 때: 다른 방식으로 다시, 그래도 안 되면 잘게 나눠 읽기
+    async function readAll(f) {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      let last;
+      const ways = [() => f.arrayBuffer(), () => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsArrayBuffer(f); })];
+      for (let t = 0; t < 2; t++) for (const w of ways) { try { return await w(); } catch (e) { last = e; } if (t === 0) await wait(400); }
+      const CH = 262144, parts = []; let off = 0;
+      try { while (off < f.size) { parts.push(new Uint8Array(await f.slice(off, Math.min(f.size, off + CH)).arrayBuffer())); off += CH; } } catch (e) { last = e; }
+      if (off < f.size) { const er = new Error("read"); er.code = last && last.name; throw er; }
+      const out = new Uint8Array(f.size); let p = 0; parts.forEach(x => { out.set(x, p); p += x.length; }); return out.buffer;
+    }
     async function cleanImage(f, say = () => {}) {
       let blob = f, heic = false;
       if (await isHeic(f)) {
@@ -540,8 +551,7 @@
         catch { throw new Error("heic"); }
         say("사진을 정리하는 중…");
       }
-      let buf;
-      try { buf = await blob.arrayBuffer(); } catch (e) { const er = new Error("read"); er.code = e && e.name; throw er; }
+      const buf = await readAll(blob);
       blob = new Blob([buf], { type: heic ? "image/jpeg" : (f.type || "image/png") });
       let d;
       try { d = await decode(blob); if (!d.w || !d.h) { d.close(); throw new Error("size"); } }
