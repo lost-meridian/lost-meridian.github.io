@@ -421,7 +421,7 @@
       const isNew = i < 0;
       const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home" } : clone(S.banners[i]);
       let file = S.files[E._id] || null, prev = S.prev[E._id] || "";
-      const known = LINKS.some(x => x[0] === E.link);
+      const none = !E.link, known = none || LINKS.some(x => x[0] === E.link);
       openEditor(isNew ? "새 배너" : "배너 수정", `
         <div class="img-box">
           <div class="pv-l">PC</div><div class="pv pc" id="pvPc"></div>
@@ -435,7 +435,7 @@
         <div class="row"><label class="f">닉네임<input type="text" id="b_nick" value="${esc(E.nick)}" /></label>
         <label class="f">이름 (선택)<input type="text" id="b_name" value="${esc(E.name)}" placeholder="비우면 닉네임만 보여요" /></label></div>
         <div class="f">누르면 이동할 곳
-          <select id="b_linkSel">${LINKS.map(([v, t]) => `<option value="${v}"${E.link === v ? " selected" : ""}>${t}</option>`).join("")}<option value=""${known ? "" : " selected"}>직접 입력</option></select>
+          <select id="b_linkSel"><option value="__none"${none ? " selected" : ""}>이동 없음</option>${LINKS.map(([v, t]) => `<option value="${v}"${E.link === v ? " selected" : ""}>${t}</option>`).join("")}<option value=""${known ? "" : " selected"}>직접 입력</option></select>
           <input type="text" id="b_link" class="${known ? "hidden" : ""}" value="${esc(E.link)}" placeholder="#news/0 또는 https://" />
         </div>
 `,
@@ -448,7 +448,7 @@
       };
       draw();
       $("b_nick").addEventListener("input", draw); $("b_name").addEventListener("input", draw);
-      $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v) $("b_link").value = v; else $("b_link").focus(); };
+      $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v === "__none") $("b_link").value = ""; else if (v) $("b_link").value = v; else { $("b_link").value = ""; $("b_link").focus(); } };
       $("bFile").onchange = () => {
         const f = $("bFile").files[0]; if (!f) return;
         if (!/^image\//.test(f.type)) return toast("사진 파일만 올릴 수 있어요");
@@ -467,7 +467,7 @@
       $("bDone").onclick = () => {
         const v = id => $(id).value.trim();
         if (!v("b_nick")) { toast("닉네임을 적어 주세요"); return $("b_nick").focus(); }
-        Object.assign(E, { nick: v("b_nick"), name: v("b_name"), link: v("b_link") || "#home" });
+        Object.assign(E, { nick: v("b_nick"), name: v("b_name"), link: $("b_linkSel").value === "__none" ? "" : (v("b_link") || "#home") });
         if (file) { S.files[E._id] = file; S.prev[E._id] = prev; } else { delete S.files[E._id]; delete S.prev[E._id]; }
         if (isNew) S.banners.push(E); else S.banners[i] = E;
         closeEditor(); renderAll(); toast(isNew ? "배너를 추가했어요 · 사이트에 올리면 반영돼요" : "고쳤어요 · 사이트에 올리면 반영돼요");
