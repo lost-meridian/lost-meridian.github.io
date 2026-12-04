@@ -429,6 +429,7 @@
           <div class="pv-l" style="margin-top:4px">모바일 · 양옆이 조금 잘려 보여요</div><div class="pv mo" id="pvMo"></div>
           <div class="btn-row">
             <label class="btn btn-line btn-sm file-btn">사진 바꾸기<input type="file" accept="image/*" id="bFile" /></label>
+            <button type="button" class="btn btn-ghost btn-sm" id="bPaste">복사한 사진 붙여넣기</button>
             <button type="button" class="btn btn-ghost btn-sm" id="bUrlBtn">주소로 넣기</button>
             <button type="button" class="btn btn-ghost btn-sm" id="bNoImg">사진 빼기</button>
           </div>
@@ -474,6 +475,18 @@
         });
       };
       $("bFile").onchange = () => { const f = $("bFile").files[0]; if (f) handle(f); };
+      // 꾹 눌러 '이미지 복사'한 사진을 붙여넣기: 휴대폰 파일을 거치지 않아요
+      const fromClip = (bl) => { const ext = (bl.type.split("/")[1] || "png").replace("jpeg", "jpg"); handle(new File([bl], "paste." + ext, { type: bl.type })); };
+      $("bPaste").onclick = async () => {
+        if (!navigator.clipboard || !navigator.clipboard.read) { toast("이 브라우저는 버튼 붙여넣기를 지원하지 않아요. 이 창에서 길게 눌러 붙여넣기를 해 주세요"); return; }
+        try {
+          const items = await navigator.clipboard.read();
+          for (const it of items) { const t = it.types.find(x => /^image\//.test(x)); if (t) { fromClip(await it.getType(t)); return; } }
+          toast("복사된 사진이 없어요. 사진을 꾹 눌러 '이미지 복사'를 먼저 해 주세요");
+        } catch { toast("붙여넣기를 허용해 주세요. 막혀 있다면 이 창에서 길게 눌러 붙여넣기를 해 주세요"); }
+      };
+      const onPaste = e => { if (!$("bPaste")) { document.removeEventListener("paste", onPaste); return; } const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); fromClip(f); } };
+      document.addEventListener("paste", onPaste);
       $("bUrlBtn").onclick = () => { $("bUrlRow").classList.toggle("hidden"); if (!$("bUrlRow").classList.contains("hidden")) $("bUrl").focus(); };
       $("bUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("bUrlGo").click(); } });
       $("bUrlGo").onclick = async () => {
