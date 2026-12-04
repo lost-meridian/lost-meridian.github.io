@@ -922,11 +922,10 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none;-webkit-use
 .gsl-c{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;gap:10px;padding:60px 26px 22px;background:linear-gradient(#0000,#00000080);color:#fff;pointer-events:none}
 .gsl-c b{font-size:22px;font-weight:900;letter-spacing:-.03em}
 .gsl-c span{font-size:13px;font-weight:700;opacity:.9}
-.gsl-d{position:absolute;right:20px;top:18px;display:flex;gap:6px}
-.gsl-d button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#ffffff80;cursor:pointer}
-.gsl-d button.on{width:22px;border-radius:4px;background:#fff}
+.gsl-a{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 1px 3px #00000080);opacity:.85;transition:opacity .2s}
+.gsl-a:hover{opacity:1}.gsl-p{left:6px}.gsl-n{right:6px}
 @media(prefers-reduced-motion:reduce){.gsl-i{transition:none}}
-@media(max-width:560px){.gimg:has(.gsl){aspect-ratio:4/5}.gsl-c{padding:44px 18px 16px}.gsl-c b{font-size:19px}.gsl-d{right:14px;top:14px}}
+@media(max-width:560px){.gimg:has(.gsl){aspect-ratio:4/5}.gsl-c{padding:44px 18px 16px}.gsl-c b{font-size:19px}.gsl-p{left:2px}.gsl-n{right:2px}}
 /* v8: 와인 큰 면도 차분하게 */
 .tm{background:var(--soft)}.tm small{color:var(--wine)}.tm b{color:var(--navy)}.tm p{color:var(--sub)}
 .city:nth-child(2){background:#fff;color:var(--navy)}
@@ -1128,10 +1127,10 @@ $$('[data-avs]').forEach(function(el){var g=el.dataset.avs;el.innerHTML=(C.chara
 
 $$('[data-gimg]').forEach(function(el){var g=(C.guilds||[])[+el.dataset.gimg]||{},ms=(g.members||[]).filter(function(m){return m.img});
  if(!ms.length){el.innerHTML=im(g.img,'GUILD IMAGE','1920 × 1080','land');return}
- el.innerHTML='<div class="gsl">'+ms.map(function(m,i){return '<img class="gsl-i'+(i?'':' on')+'" src="'+esc(m.img)+'" alt="'+esc(m.nick)+'"'+(i?' loading="lazy"':'')+' decoding="async">'}).join('')+'<div class="gsl-c"><b></b><span></span></div><div class="gsl-d">'+ms.map(function(m,i){return '<button aria-label="'+esc(m.nick)+'"'+(i?'':' class="on"')+'></button>'}).join('')+'</div></div>';
- var imgs=$$('.gsl-i',el),dots=$$('.gsl-d button',el),cb=$('.gsl-c b',el),cs=$('.gsl-c span',el),cur=0,t;
- function show(i){cur=(i+ms.length)%ms.length;imgs.forEach(function(x,j){x.classList.toggle('on',j==cur)});dots.forEach(function(x,j){x.classList.toggle('on',j==cur)});cb.textContent=ms[cur].nick;cs.textContent=ms[cur].role||'';cs.hidden=!ms[cur].role;var nx=imgs[(cur+1)%ms.length];if(nx&&nx.loading=='lazy')nx.loading='eager';clearTimeout(t);t=setTimeout(function(){show(cur+1)},3500)}
- dots.forEach(function(d,j){d.onclick=function(){show(j)}});show(0)});
+ el.innerHTML='<div class="gsl">'+ms.map(function(m,i){return '<img class="gsl-i'+(i?'':' on')+'" src="'+esc(m.img)+'" alt="'+esc(m.nick)+'"'+(i?' loading="lazy"':'')+' decoding="async">'}).join('')+'<div class="gsl-c"><b></b><span></span></div>'+(ms.length>1?'<button class="gsl-a gsl-p" aria-label="이전 길드원"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gsl-a gsl-n" aria-label="다음 길드원"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'')+'</div>';
+ var imgs=$$('.gsl-i',el),cb=$('.gsl-c b',el),cs=$('.gsl-c span',el),cur=0,t;
+ function show(i){cur=(i+ms.length)%ms.length;imgs.forEach(function(x,j){x.classList.toggle('on',j==cur)});cb.textContent=ms[cur].nick;cs.textContent=ms[cur].role||'';cs.hidden=!ms[cur].role;var nx=imgs[(cur+1)%ms.length];if(nx&&nx.loading=='lazy')nx.loading='eager';clearTimeout(t);t=setTimeout(function(){show(cur+1)},3500)}
+ var pb=$('.gsl-p',el),nb=$('.gsl-n',el);if(pb){pb.onclick=function(){show(cur-1)};nb.onclick=function(){show(cur+1)}}show(0)});
 /* filters */
 $$('.filters button').forEach(function(b){b.onclick=function(){$$('.filters button').forEach(function(x){x.classList.toggle('on',x===b)});var f=b.dataset.f;$$('[data-all] .cc').forEach(function(c){c.style.display=(f=='all'||c.dataset.g==f)?'':'none'})}});
 /* class roles */
