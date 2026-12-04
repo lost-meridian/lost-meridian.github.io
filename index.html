@@ -927,6 +927,8 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none;-webkit-use
 @media(prefers-reduced-motion:reduce){.gsl-i{transition:none}}
 @media(max-width:560px){.gimg:has(.gsl){aspect-ratio:4/5}.gsl-c{padding:44px 18px 16px}.gsl-c b{font-size:19px}.gsl-p{left:2px}.gsl-n{right:2px}}
 .sld.nolink{cursor:default}
+.sld img{object-position:var(--pp,50% 50%)}
+@media(max-width:560px){.sld img{object-position:var(--pm,var(--pp,50% 50%))}}
 /* v8: 와인 큰 면도 차분하게 */
 .tm{background:var(--soft)}.tm small{color:var(--wine)}.tm b{color:var(--navy)}.tm p{color:var(--sub)}
 .city:nth-child(2){background:#fff;color:var(--navy)}
@@ -1108,7 +1110,8 @@ function card(c){return '<a class="cc rv" href="#adventurers/'+c.id+'" data-g="'
 var trk=$('.trk'),vp=$('.vp'),BT=$('.btabs'),BW=$('.bnr'),SL=[],TB=[],cur=0,tm;
 function bnrBuild(list){list=Array.isArray(list)?list:[];C.banners=list;clearTimeout(tm);cur=0;if(BW)BW.hidden=!list.length;
 function nk(b){return b.nick!=null?b.nick:(b.title||'')}
-trk.style.transform='';trk.innerHTML=list.map(function(b,i){var n=nk(b),m=b.name||'';return (b.link?'<a class="sld" href="'+esc(b.link)+'">':'<div class="sld nolink">')+(b.img?'<img src="'+esc(b.img)+'" alt="'+esc(n)+'">':'<span class="sph"><b>CHARACTER IMAGE</b>1920 × 780</span>')+((n||m)?'<span class="bcap"><b>'+esc(n)+'</b>'+(m?'<em>'+esc(m)+'</em>':'')+'</span>':'')+(b.link?'</a>':'</div>')}).join('');
+function bpos(s){var m=/^(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/.exec(s||'');return m?m[1]+'% '+m[2]+'%':'50% 50%'}
+trk.style.transform='';trk.innerHTML=list.map(function(b,i){var n=nk(b),m=b.name||'';return (b.link?'<a class="sld" href="'+esc(b.link)+'">':'<div class="sld nolink">')+(b.img?'<img src="'+esc(b.img)+'" alt="'+esc(n)+'" style="--pp:'+bpos(b.pos)+';--pm:'+bpos(b.posM||b.pos)+'">':'<span class="sph"><b>CHARACTER IMAGE</b>1920 × 780</span>')+((n||m)?'<span class="bcap"><b>'+esc(n)+'</b>'+(m?'<em>'+esc(m)+'</em>':'')+'</span>':'')+(b.link?'</a>':'</div>')}).join('');
 BT.style.gridTemplateColumns='repeat('+Math.max(list.length,1)+',minmax(0,1fr))';
 BT.innerHTML=list.map(function(b){return '<button><i><s></s></i><b>'+esc(nk(b))+'</b>'+(b.name?'<small>'+esc(b.name)+'</small>':'')+'</button>'}).join('');
 SL=$$('.sld');TB=$$('button',BT);

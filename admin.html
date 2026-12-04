@@ -119,6 +119,11 @@
     .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pv .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ffffffa0; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-align: center; padding: 8px; }
     .pv .ph b { color: #fff; font-size: .95rem; letter-spacing: -.02em; }
+    .pv { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; } .pv.drag { cursor: grabbing; } .pv img { pointer-events: none; -webkit-user-drag: none; }
+    .pv-l { display: flex; align-items: center; justify-content: space-between; }
+    .pv-hint { font-size: .76rem; font-weight: 700; color: var(--wine); }
+    .pv-reset { font-size: .72rem; font-weight: 800; color: var(--sub); padding: 2px 8px; border-radius: 999px; } .pv-reset:hover { background: #fff; color: var(--navy); }
+    .pv .cap { pointer-events: none; }
     .pv .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 8px; padding: 26px 14px 10px; background: linear-gradient(#0000, #00000073); color: #fff; }
     .pv .cap b { font-size: 1.05rem; font-weight: 900; } .pv .cap span { font-size: .78rem; font-weight: 600; opacity: .88; }
     .pv { background: linear-gradient(160deg, #d9d8d4, #c3c2be); }
@@ -256,7 +261,7 @@
     const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new";
     const CATS = ["공지", "업데이트", "이벤트", "점검", "제작 노트"];
     const TAG = { "공지": "t0", "업데이트": "t1", "이벤트": "t2", "점검": "t3", "제작 노트": "t4" };
-    const FIELDS = ["img", "nick", "name", "link"];
+    const FIELDS = ["img", "nick", "name", "link", "pos", "posM"];
     const LINKS = [["#home", "홈"], ["#adventurers", "모험가"], ["#guild", "길드"], ["#world", "세계관"], ["#world/story", "세계관 · 스토리"], ["#world/cities", "세계관 · 시작 도시"], ["#world/field", "세계관 · 필드"], ["#guide", "게임 가이드"], ["#guide/raid", "게임 가이드 · 레이드"], ["#guide/gear", "게임 가이드 · 장비·보석"], ["#guide/tower", "게임 가이드 · 첨탑"], ["#guide/pvp", "게임 가이드 · PvP"], ["#guide/server", "게임 가이드 · 서버"], ["#guide/trade", "게임 가이드 · 거래·귀속"], ["#guide/wardrobe", "게임 가이드 · 외형"], ["#news", "소식"], ["#play", "플레이 안내"]];
 
     /* ---------- 도구 ---------- */
@@ -420,13 +425,14 @@
     /* 배너 편집 */
     function openBanner(i) {
       const isNew = i < 0;
-      const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home" } : clone(S.banners[i]);
+      const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home", pos: "", posM: "" } : clone(S.banners[i]);
       let file = S.files[E._id] || null, prev = S.prev[E._id] || "";
       const none = !E.link, known = none || LINKS.some(x => x[0] === E.link);
       openEditor(isNew ? "새 배너" : "배너 수정", `
-        <div class="img-box">
-          <div class="pv-l">PC</div><div class="pv pc" id="pvPc"></div>
-          <div class="pv-l" style="margin-top:4px">모바일 · 양옆이 조금 잘려 보여요</div><div class="pv mo" id="pvMo"></div>
+        <div class="img-box" id="bImgBox">
+          <div class="pv-hint">사진을 끌어서 PC·모바일에서 보일 부분을 각각 맞춰요</div>
+          <div class="pv-l"><span>PC</span><button type="button" class="pv-reset" data-reset="pos">가운데로</button></div><div class="pv pc" id="pvPc"></div>
+          <div class="pv-l" style="margin-top:4px"><span>모바일</span><button type="button" class="pv-reset" data-reset="posM">가운데로</button></div><div class="pv mo" id="pvMo"></div>
           <div class="btn-row">
             <label class="btn btn-line btn-sm file-btn">사진 바꾸기<input type="file" accept="image/*" id="bFile" /></label>
             <button type="button" class="btn btn-ghost btn-sm" id="bPaste">복사한 사진 붙여넣기</button>
@@ -447,10 +453,33 @@
       const draw = () => {
         const s = prev || E.img, t = $("b_nick").value.trim() || "닉네임 없음";
         const nm = $("b_name").value.trim();
-        ["pvPc", "pvMo"].forEach(id => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap"><b>${esc(t)}</b>${nm ? `<span>${esc(nm)}</span>` : ""}</div>`);
+        [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" draggable="false" style="object-position:${cssPos(E[k] || (k === "posM" ? E.pos : ""))}" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap"><b>${esc(t)}</b>${nm ? `<span>${esc(nm)}</span>` : ""}</div>`);
+        document.querySelectorAll(".pv-reset").forEach(b => b.classList.toggle("hidden", !s));
+        $("bImgBox").querySelector(".pv-hint").classList.toggle("hidden", !s);
         $("bNoImg").classList.toggle("hidden", !s);
       };
       draw();
+      // 끌어서 위치 맞추기 (object-position %, PC·모바일 따로)
+      [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => {
+        const box = $(id); let st = null;
+        box.addEventListener("pointerdown", e => {
+          const im = box.querySelector("img"); if (!im || !im.naturalWidth) return;
+          const r = box.getBoundingClientRect(), sc = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight);
+          const [x, y] = parsePos(E[k] || (k === "posM" ? E.pos : ""));
+          st = { im, sx: e.clientX, sy: e.clientY, x, y, ox: im.naturalWidth * sc - r.width, oy: im.naturalHeight * sc - r.height };
+          try { box.setPointerCapture(e.pointerId); } catch {}
+          box.classList.add("drag"); e.preventDefault();
+        });
+        box.addEventListener("pointermove", e => {
+          if (!st) return;
+          const nx = st.ox > 0.5 ? Math.min(100, Math.max(0, st.x - (e.clientX - st.sx) / st.ox * 100)) : 50;
+          const ny = st.oy > 0.5 ? Math.min(100, Math.max(0, st.y - (e.clientY - st.sy) / st.oy * 100)) : 50;
+          E[k] = Math.round(nx) + " " + Math.round(ny); st.im.style.objectPosition = cssPos(E[k]);
+        });
+        const end = () => { if (st) { st = null; box.classList.remove("drag"); } };
+        box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+      });
+      document.querySelectorAll(".pv-reset").forEach(b => b.onclick = () => { E[b.dataset.reset] = b.dataset.reset === "posM" ? "50 50" : ""; draw(); });
       $("b_nick").addEventListener("input", draw); $("b_name").addEventListener("input", draw);
       $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v === "__none") $("b_link").value = ""; else if (v) $("b_link").value = v; else { $("b_link").value = ""; $("b_link").focus(); } };
       const handle = async f0 => {
@@ -628,6 +657,10 @@
       const name = f.name.replace(/\.[^.]+$/, "") + (png ? ".png" : ".jpg");
       return { file: new File([out], name, { type }), w, h, ow, oh, resized: k < 1, heic };
     }
+
+    /* 배너 사진 위치: "50 30" ↔ "50% 30%" */
+    const parsePos = s => { const m = /^(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/.exec(s || ""); return m ? [+m[1], +m[2]] : [50, 50]; };
+    const cssPos = s => { const [x, y] = parsePos(s); return `${x}% ${y}%`; };
 
     /* 소식 편집 */
     const bodyText = b => Array.isArray(b) ? b.join("\n\n") : "";
