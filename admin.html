@@ -126,6 +126,7 @@
     .file-btn { position: relative; overflow: hidden; display: inline-flex; }
     .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .tiny { font-size: .74rem; color: var(--sub); }
+    .url-row { display: flex; gap: 6px; } .url-row input { flex: 1; min-width: 0; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; outline: none; font-size: .88rem; background: #fff; } .url-row input:focus { border-color: var(--wine); }
     .tiny.warn { color: var(--wine); font-weight: 700; }
     details.more { border-radius: 14px; background: var(--cream); }
     details.more summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .86rem; color: var(--navy); }
@@ -428,8 +429,10 @@
           <div class="pv-l" style="margin-top:4px">모바일 · 양옆이 조금 잘려 보여요</div><div class="pv mo" id="pvMo"></div>
           <div class="btn-row">
             <label class="btn btn-line btn-sm file-btn">사진 바꾸기<input type="file" accept="image/*" id="bFile" /></label>
+            <button type="button" class="btn btn-ghost btn-sm" id="bUrlBtn">주소로 넣기</button>
             <button type="button" class="btn btn-ghost btn-sm" id="bNoImg">사진 빼기</button>
           </div>
+          <div class="url-row hidden" id="bUrlRow"><input type="url" id="bUrl" placeholder="https://…/사진.png" inputmode="url" autocomplete="off" /><button type="button" class="btn btn-main btn-sm" id="bUrlGo">불러오기</button></div>
           <div class="tiny" id="bInfo">${file ? esc(file.name) + " · 사이트에 올릴 때 같이 올라가요" : "캐릭터 이미지 · 권장 크기는 1920 × 780이에요"}</div>
         </div>
         <div class="row"><label class="f">닉네임<input type="text" id="b_nick" value="${esc(E.nick)}" /></label>
@@ -449,8 +452,7 @@
       draw();
       $("b_nick").addEventListener("input", draw); $("b_name").addEventListener("input", draw);
       $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v === "__none") $("b_link").value = ""; else if (v) $("b_link").value = v; else { $("b_link").value = ""; $("b_link").focus(); } };
-      $("bFile").onchange = () => {
-        const f = $("bFile").files[0]; if (!f) return;
+      const handle = f => {
         const heicName = /\.(heic|heif)$/i.test(f.name);
         if (!/^image\//.test(f.type) && !heicName) return toast("사진 파일만 올릴 수 있어요");
         if (f.size > 30 * 1024 * 1024) return toast("30MB보다 작은 사진을 골라 주세요");
@@ -470,6 +472,27 @@
             : `이 사진은 열 수 없어요 (${f.type || "형식 알 수 없음"}, ${(f.size / 1048576).toFixed(1)}MB, ${(err && err.code) || "decode"}). 이 문구를 Claude에게 알려 주세요`;
           info.classList.add("warn");
         });
+      };
+      $("bFile").onchange = () => { const f = $("bFile").files[0]; if (f) handle(f); };
+      $("bUrlBtn").onclick = () => { $("bUrlRow").classList.toggle("hidden"); if (!$("bUrlRow").classList.contains("hidden")) $("bUrl").focus(); };
+      $("bUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("bUrlGo").click(); } });
+      $("bUrlGo").onclick = async () => {
+        const u = $("bUrl").value.trim();
+        if (!/^https?:\/\//i.test(u)) return toast("https://로 시작하는 사진 주소를 넣어 주세요");
+        $("bInfo").textContent = "주소에서 사진을 받아오는 중…"; $("bInfo").classList.remove("warn"); $("bUrlGo").disabled = true;
+        try {
+          const r = await fetch(u, { cache: "no-store" });
+          if (!r.ok) throw new Error("http " + r.status);
+          const bl = await r.blob();
+          if (!/^image\//.test(bl.type) && !/\.(png|jpe?g|webp|gif|heic|heif)(\?|$)/i.test(u)) throw new Error("type");
+          const nm = (u.split("?")[0].split("/").pop() || "image") .replace(/[^\w.-]/g, "") || "image";
+          handle(new File([bl], /\./.test(nm) ? nm : nm + ".png", { type: bl.type || "image/png" }));
+          $("bUrlRow").classList.add("hidden"); $("bUrl").value = "";
+        } catch (err) {
+          if (await confirmBox("이 주소에서 사진을 직접 받아올 수 없어요\n주소를 그대로 연결해 둘까요? 그 주소의 사진이 사라지면 배너 사진도 사라져요", "그대로 연결")) {
+            file = null; prev = ""; E.img = u; draw(); $("bInfo").textContent = "주소를 그대로 연결했어요"; $("bUrlRow").classList.add("hidden");
+          } else { $("bInfo").textContent = "사진을 받아오지 못했어요. 다른 주소를 넣어 주세요"; $("bInfo").classList.add("warn"); }
+        } finally { $("bUrlGo").disabled = false; }
       };
       $("bNoImg").onclick = () => { file = null; prev = ""; E.img = ""; $("bFile").value = ""; $("bInfo").textContent = "사진을 뺐어요"; $("bInfo").classList.remove("warn"); draw(); };
       $("bCancel").onclick = closeEditor;
