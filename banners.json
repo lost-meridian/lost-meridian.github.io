@@ -1,20 +1,18 @@
 [
  {
-  "img": "",
-  "nick": "애시포지 중앙 분기역",
-  "name": "",
-  "link": "#guide/raid"
+  "img": "images/banners/20261204-204212-1.png",
+  "nick": "아르겐트",
+  "name": "Coming soon…….",
+  "link": "",
+  "pos": "50 31",
+  "posM": "50 45"
  },
  {
-  "img": "",
-  "nick": "벡터와 바이퍼, 마지막 주",
-  "name": "",
-  "link": "#guild"
- },
- {
-  "img": "",
-  "nick": "아스트라 첨탑 겨울 등반 챌린지",
-  "name": "",
-  "link": "#guide/tower"
+  "img": "images/banners/20261204-204212-2.png",
+  "nick": "리베",
+  "name": "Coming soon…….",
+  "link": "",
+  "pos": "50 38",
+  "posM": ""
  }
 ]
