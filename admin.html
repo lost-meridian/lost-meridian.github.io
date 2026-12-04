@@ -453,9 +453,10 @@
       draw();
       $("b_nick").addEventListener("input", draw); $("b_name").addEventListener("input", draw);
       $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v === "__none") $("b_link").value = ""; else if (v) $("b_link").value = v; else { $("b_link").value = ""; $("b_link").focus(); } };
-      const handle = f => {
-        const heicName = /\.(heic|heif)$/i.test(f.name);
-        if (!/^image\//.test(f.type) && !heicName) return toast("사진 파일만 올릴 수 있어요");
+      const handle = async f0 => {
+        // 휴대폰이 형식 정보를 비워서 넘기는 경우가 있어 파일 앞부분을 직접 보고 판별해요
+        const f = await withType(f0);
+        if (!f) return toast("사진 파일(PNG·JPG·WebP·GIF·HEIC)만 올릴 수 있어요");
         if (f.size > 30 * 1024 * 1024) return toast("30MB보다 작은 사진을 골라 주세요");
         $("bInfo").textContent = "사진을 정리하는 중…"; $("bInfo").classList.remove("warn");
         cleanImage(f, t => { if ($("bInfo")) $("bInfo").textContent = t; }).then(r => {
@@ -485,7 +486,7 @@
           toast("복사된 사진이 없어요. 사진을 꾹 눌러 '이미지 복사'를 먼저 해 주세요");
         } catch { toast("붙여넣기를 허용해 주세요. 막혀 있다면 이 창에서 길게 눌러 붙여넣기를 해 주세요"); }
       };
-      const onPaste = e => { if (!$("bPaste")) { document.removeEventListener("paste", onPaste); return; } const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); fromClip(f); } };
+      const onPaste = e => { if (!$("bPaste")) { document.removeEventListener("paste", onPaste); return; } const f = [...(e.clipboardData && e.clipboardData.files || [])][0]; if (f) { e.preventDefault(); handle(f); } };
       document.addEventListener("paste", onPaste);
       $("bUrlBtn").onclick = () => { $("bUrlRow").classList.toggle("hidden"); if (!$("bUrlRow").classList.contains("hidden")) $("bUrl").focus(); };
       $("bUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("bUrlGo").click(); } });
@@ -522,6 +523,24 @@
     /* 사진 정리: 다시 그려서 EXIF(촬영 정보·위치) 삭제, 가로·세로 1920px 넘으면 줄이기 */
     const MAX_W = 1920, MAX_H = 1920;
     // 아이폰·갤럭시 고효율 사진(HEIC/HEIF)은 브라우저가 못 여니, 고를 때만 변환 도구를 불러와 JPG로 바꿔요
+    async function sniff(f) {
+      let u;
+      try { u = new Uint8Array(await f.slice(0, 16).arrayBuffer()); } catch { return ""; }
+      const s = String.fromCharCode(...u);
+      if (u[0] === 0x89 && s.slice(1, 4) === "PNG") return "image/png";
+      if (u[0] === 0xFF && u[1] === 0xD8 && u[2] === 0xFF) return "image/jpeg";
+      if (s.slice(0, 4) === "RIFF" && s.slice(8, 12) === "WEBP") return "image/webp";
+      if (s.slice(0, 4) === "GIF8") return "image/gif";
+      if (/^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(s.slice(4, 12))) return "image/heic";
+      if (/^ftypavi[fs]/.test(s.slice(4, 12))) return "image/avif";
+      return "";
+    }
+    async function withType(f) {
+      const byExt = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", heic: "image/heic", heif: "image/heif", avif: "image/avif" }[(f.name.split(".").pop() || "").toLowerCase()];
+      const t = (await sniff(f)) || (/^image\//.test(f.type) ? f.type : "") || byExt || "";
+      if (!t) return null;
+      return t === f.type ? f : new File([f], f.name, { type: t, lastModified: f.lastModified });
+    }
     async function isHeic(f) {
       if (/^image\/hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name)) return true;
       try { const t = new TextDecoder().decode(await f.slice(4, 12).arrayBuffer()); return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(t); } catch { return false; }
