@@ -145,7 +145,7 @@
     /* 플레이 안내 */
     #playForm { display: flex; flex-direction: column; gap: 10px; }
     .pf-card { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 3px rgba(13,16,38,.04); }
-    .pf-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pf-h { display: flex; align-items: center; gap: 8px; } .pf-h small { margin-left: auto; }
     .pf-h h4 { font-size: .95rem; font-weight: 900; color: var(--navy); }
     .pf-h small { font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: var(--wine); }
     .pf-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: 12px; background: var(--cream); }
@@ -163,6 +163,9 @@
     .pf-open button { flex: 1; height: 46px; border-radius: 13px; background: var(--soft); color: var(--sub); font-weight: 800; font-size: .9rem; }
     .pf-open button.on { background: var(--navy); color: #fff; }
     .pf-card > .f textarea { min-height: 180px; line-height: 1.6; }
+    .pf-ord { display: flex; margin-left: 4px; } .pf-h h4 + .pf-ord { margin-left: auto; } .pf-ord .icon { width: 30px; height: 30px; }
+    .pf-row .pf-f > .f { font-size: .8rem; }
+    .pf-row textarea.pf-code { min-height: 170px; font: 500 .78rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
     .pf-chk { display: flex; gap: 14px; flex-wrap: wrap; }
     .pf-card > .f textarea.pf-code { min-height: 220px; font: 500 .8rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
     .pf-pvw { border-radius: 14px; background: var(--cream); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -375,6 +378,7 @@
     const nChanges = () => diffCount(S.news, JSON.parse(S.nBase));
     const pChanges = () => S.play && JSON.stringify(S.play) !== S.pBase ? 1 : 0;
     const allChanges = () => bChanges() + nChanges() + pChanges();
+    const ORD = ["models", "persona", "status", "settings", "plays", "commands", "comment"];
     function normPlay(P) {
       P = P && typeof P === "object" ? P : {};
       const A = x => Array.isArray(x) ? x : [], str = x => String(x ?? "");
@@ -385,7 +389,8 @@
         status: str(P.status), statusTip: str(P.statusTip),
         settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
         plays: A(P.plays).map(str),
-        commands: typeof P.commands === "string" ? P.commands : "",
+        commands: (typeof P.commands === "string" ? [P.commands] : A(P.commands)).map(str).filter((x, i, a) => a.length > 1 || x.trim()),
+        order: (o => (ORD.forEach(k => o.includes(k) || o.push(k)), o))(A(P.order).filter((k, i, a) => ORD.includes(k) && a.indexOf(k) === i)),
                 comment: A(P.comment).map(str), sign: str(P.sign)
       };
     }
@@ -751,7 +756,9 @@
       settings: { title: "추천 설정", en: "SETTING", add: "설정 추가", blank: () => ({ k: "", v: "" }),
         row: (x, i) => `<input data-pf="settings.${i}.k" value="${esc(x.k)}" placeholder="설정 항목" /><input data-pf="settings.${i}.v" value="${esc(x.v)}" placeholder="값" />` },
       plays: { title: "추천 플레이", en: "PLAY", add: "플레이 추가", blank: () => "",
-        row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` }
+        row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` },
+      commands: { title: "명령어", en: "COMMAND", add: "명령어 JSX 추가", blank: () => "",
+        row: (x, i) => pfJsx(`commands.${i}`) }
     };
     function pfList(key) {
       const arr = S.play[key], d = PL[key];
@@ -760,28 +767,32 @@
         <button class="icon" data-pfm="${key}.${i}.1" ${i === arr.length - 1 ? "disabled" : ""} aria-label="아래로">${I.down}</button>
         <button class="icon del" data-pfd="${key}.${i}" aria-label="삭제">${I.del}</button></div></div>`).join("") + `<button class="pf-add" data-pfa="${key}">+ ${d.add}</button>`;
     }
-    const pfCard = (en, title, inner) => `<div class="pf-card"><div class="pf-h"><h4>${title}</h4>${en ? `<small>${en}</small>` : ""}</div>${inner}</div>`;
+    const pfCard = (en, title, inner, key) => `<div class="pf-card"><div class="pf-h"><h4>${title}</h4>${en ? `<small>${en}</small>` : ""}${key ? (() => { const i = S.play.order.indexOf(key), n = S.play.order.length; return `<span class="pf-ord"><button class="icon" data-pfo="${key}.-1" ${i === 0 ? "disabled" : ""} aria-label="단락 위로">${I.up}</button><button class="icon" data-pfo="${key}.1" ${i === n - 1 ? "disabled" : ""} aria-label="단락 아래로">${I.down}</button></span>`; })() : ""}</div>${inner}</div>`;
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
-    const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으면 아래에 미리보기가 나와요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(S.play[k])}</textarea></label><div class="pf-pvw"><div class="pf-pvl">사이트 미리보기</div><div class="pf-pvb" data-pv="${k}"></div></div>`;
+    const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으면 아래에 미리보기가 나와요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label><div class="pf-pvw"><div class="pf-pvl">사이트 미리보기</div><div class="pf-pvb" data-pv="${k}"></div></div>`;
     const pvT = {};
+    const pfGet = k => { const p = k.split("."); return p.length === 1 ? S.play[k] : S.play[p[0]][+p[1]]; };
     function pfPreview(k) {
       const el = document.querySelector(`[data-pv="${k}"]`); if (!el) return;
-      if (!String(S.play[k]).trim()) { el.innerHTML = `<div class="pf-pv0">코드를 붙여 넣으면 여기에 사이트에서 보일 모습이 나와요</div>`; return; }
-      if (window.LMJSX) LMJSX.mount(el, S.play[k]);
+      const v = pfGet(k);
+      if (!String(v).trim()) { el.innerHTML = `<div class="pf-pv0">코드를 붙여 넣으면 여기에 사이트에서 보일 모습이 나와요</div>`; return; }
+      if (window.LMJSX) LMJSX.mount(el, v);
     }
     function renderPlay() {
       const el = $("playForm"); if (!S.play) { el.innerHTML = ""; return; }
       const P = S.play;
       el.innerHTML =
         pfCard("", "사이트 공개", `<div class="pf-open" id="pfOpen"><button data-open="0" class="${P.open ? "" : "on"}">공개 예정</button><button data-open="1" class="${P.open ? "on" : ""}">공개</button></div><div class="tiny">${P.open ? "아래 내용이 플레이 안내 페이지에 보여요" : "플레이 안내 페이지에 “공개 예정”만 보여요. 내용은 미리 고쳐 둘 수 있어요"}</div>`) +
-        pfCard("MODEL", "추천 모델", pfList("models")) +
-        pfCard("PERSONA", "추천 기입사항", pfText("persona", "기입 양식", "적은 그대로 줄바꿈까지 보여요", true) + pfText("personaTip", "TIP", "", false)) +
-        pfCard("STATUS", "상태창", pfJsx("status") + pfText("statusTip", "TIP", "비워 두면 안 보여요", false)) +
-        pfCard("SETTING", "추천 설정", pfList("settings")) +
-        pfCard("PLAY", "추천 플레이", pfList("plays")) +
-        pfCard("COMMAND", "명령어", pfJsx("commands")) +
-        pfCard("COMMENT", "제작자 코멘트", `<label class="f">코멘트 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea data-pf="comment">${esc(P.comment.join("\n\n"))}</textarea></label>` + pfText("sign", "서명", "", false));
-      ["status", "commands"].forEach(pfPreview);
+        P.order.map(k => ({
+          models: () => pfCard("MODEL", "추천 모델", pfList("models"), k),
+          persona: () => pfCard("PERSONA", "추천 기입사항", pfText("persona", "기입 양식", "적은 그대로 줄바꿈까지 보여요", true) + pfText("personaTip", "TIP", "", false), k),
+          status: () => pfCard("STATUS", "상태창", pfJsx("status") + pfText("statusTip", "TIP", "비워 두면 안 보여요", false), k),
+          settings: () => pfCard("SETTING", "추천 설정", pfList("settings"), k),
+          plays: () => pfCard("PLAY", "추천 플레이", pfList("plays"), k),
+          commands: () => pfCard("COMMAND", "명령어", pfList("commands"), k),
+          comment: () => pfCard("COMMENT", "제작자 코멘트", `<label class="f">코멘트 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea data-pf="comment">${esc(P.comment.join("\n\n"))}</textarea></label>` + pfText("sign", "서명", "", false), k)
+        })[k]()).join("");
+      ["status", ...P.commands.map((_, i) => "commands." + i)].forEach(pfPreview);
     }
     function pfSet(path, val) {
       const k = path.split("."), P = S.play;
@@ -792,11 +803,12 @@
     }
     $("playForm").addEventListener("input", e => { const t = e.target.closest("[data-pf]"); if (!t || S.busy) return; pfSet(t.dataset.pf, t.type === "checkbox" ? t.checked : t.value); renderStatus();
       if (t.hasAttribute("data-pfr")) renderPlay();
-      const k = t.dataset.pf; if (k === "status" || k === "commands") { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
+      const k = t.dataset.pf; if (k === "status" || k.startsWith("commands.")) { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
     $("playForm").addEventListener("click", async e => {
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }
       const a = e.target.closest("[data-pfa]"); if (a) { const k = a.dataset.pfa; S.play[k].push(PL[k].blank()); renderPlay(); renderStatus(); const f = $("playForm").querySelectorAll(`[data-pf^="${k}.${S.play[k].length - 1}"]`)[0]; if (f) f.focus(); return; }
+      const so = e.target.closest("[data-pfo]"); if (so) { const [k, d] = so.dataset.pfo.split("."), o = S.play.order, i = o.indexOf(k), j = i + +d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; renderPlay(); renderStatus(); const c = document.querySelector(`[data-pfo="${k}.${d}"]`); if (c) c.closest(".pf-card").scrollIntoView({ block: "center" }); return; }
       const m = e.target.closest("[data-pfm]"); if (m) { const [k, i, d] = m.dataset.pfm.split("."), arr = S.play[k], j = +i + +d; [arr[+i], arr[j]] = [arr[j], arr[+i]]; renderPlay(); return renderStatus(); }
       const d = e.target.closest("[data-pfd]"); if (d) { const [k, i] = d.dataset.pfd.split("."); if (!(await confirmBox(`${PL[k].title} ${+i + 1}번을 지울까요?`, "지우기"))) return; S.play[k].splice(+i, 1); renderPlay(); return renderStatus(); }
     });

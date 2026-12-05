@@ -929,9 +929,9 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none;-webkit-use
 .sld.nolink{cursor:default}
 .sld img{object-position:var(--pp,50% 50%)}
 @media(max-width:560px){.sld img{object-position:var(--pm,var(--pp,50% 50%))}}
-.gsl.quick .gsl-i{transition-duration:.2s}
+.gsl.quick .gsl-i{transition-duration:.2s}.gsl.reset .gsl-i{transition:none!important}
 .sld.clone{pointer-events:none}
-.pjsx{margin-top:4px}.pjsx iframe{border-radius:14px}
+.pjsx{margin-top:4px}.pjl{display:grid;gap:14px}.pjsx iframe{border-radius:14px}
 .psoon{padding:64px 28px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);text-align:center}.psoon .ey{font-size:12px;font-weight:900;letter-spacing:.24em;color:var(--wine)}.psoon h3{margin:12px 0 0;font-size:30px;font-weight:900;letter-spacing:-.03em;color:var(--navy)}.psoon p{margin:10px 0 0;color:var(--sub);font-size:15px}
 @media(max-width:560px){.psoon{padding:48px 20px;border-radius:16px}.psoon h3{font-size:24px}.psoon p{font-size:14px}}
 .rules p b,.box2 p b{color:var(--navy);font-weight:800}.rules p em,.box2 p em{font-style:normal;font-weight:800;color:var(--wine)}
@@ -1128,8 +1128,9 @@ $$('[data-gimg]').forEach(function(el){var g=(C.guilds||[])[+el.dataset.gimg]||{
  if(!ms.length){el.innerHTML=im(g.img,'GUILD IMAGE','1920 × 1080','land');return}
  el.innerHTML='<div class="gsl">'+ms.map(function(m,i){return '<img class="gsl-i'+(i?'':' on')+'" src="'+esc(m.img)+'" alt="'+esc(m.nick)+'"'+(i?' loading="lazy"':'')+' decoding="async">'}).join('')+'<div class="gsl-c"><b></b><span></span></div>'+(ms.length>1?'<button class="gsl-a gsl-p" aria-label="이전 길드원"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gsl-a gsl-n" aria-label="다음 길드원"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'')+'</div>';
  var imgs=$$('.gsl-i',el),cb=$('.gsl-c b',el),cs=$('.gsl-c span',el),cur=0,t;
- function show(i,quick){cur=(i+ms.length)%ms.length;el.querySelector('.gsl').classList.toggle('quick',!!quick);imgs.forEach(function(x,j){x.classList.toggle('on',j==cur)});cb.textContent=ms[cur].nick;cs.textContent=ms[cur].role||'';cs.hidden=!ms[cur].role;var nx=imgs[(cur+1)%ms.length];if(nx&&nx.loading=='lazy')nx.loading='eager';clearTimeout(t);t=setTimeout(function(){show(cur+1)},3500)}
- var pb=$('.gsl-p',el),nb=$('.gsl-n',el);if(pb){pb.onclick=function(){show(cur-1,1)};nb.onclick=function(){show(cur+1,1)}}show(0)});
+ function show(i,quick){cur=(i+ms.length)%ms.length;el.querySelector('.gsl').classList.toggle('quick',!!quick);imgs.forEach(function(x,j){x.classList.toggle('on',j==cur)});cb.textContent=ms[cur].nick;cs.textContent=ms[cur].role||'';cs.hidden=!ms[cur].role;var nx=imgs[(cur+1)%ms.length];if(nx&&nx.loading=='lazy')nx.loading='eager';clearTimeout(t);var vw=el.closest('.view');if(!vw||vw.classList.contains('on'))t=setTimeout(function(){show(cur+1)},3500)}
+ var pb=$('.gsl-p',el),nb=$('.gsl-n',el);if(pb){pb.onclick=function(){show(cur-1,1)};nb.onclick=function(){show(cur+1,1)}}
+ el.lmReset=function(){var g=el.querySelector('.gsl');g.classList.add('reset');show(0);void g.offsetWidth;g.classList.remove('reset')};show(0)});
 /* filters */
 $$('.filters button').forEach(function(b){b.onclick=function(){$$('.filters button').forEach(function(x){x.classList.toggle('on',x===b)});var f=b.dataset.f;$$('[data-all] .cc').forEach(function(c){c.style.display=(f=='all'||c.dataset.g==f)?'':'none'})}});
 /* class roles */
@@ -1156,17 +1157,25 @@ renderNews();
 (function(){var box=$('[data-play]'),intro=$('[data-pintro]');if(!box)return;
 function T(x){return esc(x).replace(/\n/g,'<br>')}
 function A(x){return Array.isArray(x)?x:[]}
-function render(P){if(!P||!P.open)return;var h='',m=A(P.models).filter(function(x){return x.name||x.why});
-if(m.length)h+='<div class="pc"><small>MODEL</small><h3>추천 모델</h3><div class="models">'+m.map(function(x,i){return '<div class="mo"><span class="n">'+(i+1)+'</span><b>'+esc(x.name)+(x.best?'<em>BEST</em>':'')+'</b>'+(x.showWhy&&x.why?'<span>'+T(x.why)+'</span>':'')+'</div>'}).join('')+'</div></div>';
-if(P.persona||P.personaTip)h+='<div class="pc"><small>PERSONA</small><h3>추천 기입사항</h3>'+(P.persona?'<pre class="cp">'+esc(P.persona)+'</pre>':'')+(P.personaTip?'<p class="tip"><b>TIP</b>'+T(P.personaTip)+'</p>':'')+'</div>';
-var J=[];if(String(P.status||'').trim()){h+='<div class="pc"><small>STATUS</small><h3>상태창</h3><div class="pjsx" data-j="'+J.length+'"></div>'+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';J.push(P.status)}
-var st=A(P.settings).filter(function(x){return x.k||x.v}),pl=A(P.plays).filter(Boolean),two=[];
-if(st.length)two.push('<div class="pc"><small>SETTING</small><h3>추천 설정</h3><div class="kv">'+st.map(function(x){return '<div><span>'+esc(x.k)+'</span><span>'+T(x.v)+'</span></div>'}).join('')+'</div></div>');
-if(pl.length)two.push('<div class="pc"><small>PLAY</small><h3>추천 플레이</h3><ol class="ol">'+pl.map(function(x){return '<li>'+T(x)+'</li>'}).join('')+'</ol></div>');
-if(two.length)h+=two.length>1?'<div class="two" style="margin-top:0">'+two.join('')+'</div>':two[0];
-if(String(P.commands||'').trim()){h+='<div class="pc"><small>COMMAND</small><h3>명령어</h3><div class="pjsx" data-j="'+J.length+'"></div></div>';J.push(P.commands)}
+var ORD=['models','persona','status','settings','plays','commands','comment'];
+function render(P){if(!P||!P.open)return;var J=[],S={};
+function jx(c){var i=J.length;J.push(c);return '<div class="pjsx" data-j="'+i+'"></div>'}
+var m=A(P.models).filter(function(x){return x.name||x.why});
+if(m.length)S.models='<div class="pc"><small>MODEL</small><h3>추천 모델</h3><div class="models">'+m.map(function(x,i){return '<div class="mo"><span class="n">'+(i+1)+'</span><b>'+esc(x.name)+(x.best?'<em>BEST</em>':'')+'</b>'+(x.showWhy&&x.why?'<span>'+T(x.why)+'</span>':'')+'</div>'}).join('')+'</div></div>';
+if(P.persona||P.personaTip)S.persona='<div class="pc"><small>PERSONA</small><h3>추천 기입사항</h3>'+(P.persona?'<pre class="cp">'+esc(P.persona)+'</pre>':'')+(P.personaTip?'<p class="tip"><b>TIP</b>'+T(P.personaTip)+'</p>':'')+'</div>';
+if(String(P.status||'').trim())S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3>'+jx(P.status)+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
+var st=A(P.settings).filter(function(x){return x.k||x.v}),pl=A(P.plays).filter(Boolean);
+if(st.length)S.settings='<div class="pc"><small>SETTING</small><h3>추천 설정</h3><div class="kv">'+st.map(function(x){return '<div><span>'+esc(x.k)+'</span><span>'+T(x.v)+'</span></div>'}).join('')+'</div></div>';
+if(pl.length)S.plays='<div class="pc"><small>PLAY</small><h3>추천 플레이</h3><ol class="ol">'+pl.map(function(x){return '<li>'+T(x)+'</li>'}).join('')+'</ol></div>';
+var cm=(typeof P.commands=='string'?[P.commands]:A(P.commands)).filter(function(x){return String(x||'').trim()});
 var co=A(P.comment).filter(Boolean);
-if(co.length||P.sign)h+='<div class="pc cmt"><small>COMMENT</small><h3>제작자 코멘트</h3>'+co.map(function(x){return '<p>'+T(x)+'</p>'}).join('')+(P.sign?'<p class="sg">'+esc(P.sign)+'</p>':'')+'</div>';
+if(co.length||P.sign)S.comment='<div class="pc cmt"><small>COMMENT</small><h3>제작자 코멘트</h3>'+co.map(function(x){return '<p>'+T(x)+'</p>'}).join('')+(P.sign?'<p class="sg">'+esc(P.sign)+'</p>':'')+'</div>';
+var o=A(P.order).filter(function(k){return ORD.indexOf(k)>=0});ORD.forEach(function(k){if(o.indexOf(k)<0)o.push(k)});
+var h='',ks=o.filter(function(k){return k=='commands'?cm.length:S[k]});
+for(var i=0;i<ks.length;i++){var k=ks[i],n=ks[i+1];
+ if(k=='commands'){h+='<div class="pc"><small>COMMAND</small><h3>명령어</h3><div class="pjl">'+cm.map(jx).join('')+'</div></div>';continue}
+ if((k=='settings'&&n=='plays')||(k=='plays'&&n=='settings')){h+='<div class="two" style="margin-top:0">'+S[k]+S[n]+'</div>';i++;continue}
+ h+=S[k]}
 if(!h)return;box.innerHTML=h;if(intro)intro.hidden=false;
 if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){LMJSX.mount(el,J[+el.dataset.j])})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js';sc.onload=go;document.head.appendChild(sc)}}}
 try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){})}catch(e){}
@@ -1184,7 +1193,7 @@ function route(h){h=h||'home';CUR=h;var p=h.split('/'),v=p[0];
  if(!$('[data-view="'+v+'"]'))v='home';
  document.body.classList.remove('menu-open');
  var prev=$('.view.on'),changed=!prev||prev.dataset.view!=v;
- if(changed){$$('.view').forEach(function(x){x.classList.toggle('on',x.dataset.view==v)});scrollTo(0,0);reveal()}
+ if(changed){$$('.view').forEach(function(x){x.classList.toggle('on',x.dataset.view==v)});$$('.view.on [data-gimg]').forEach(function(g){if(g.lmReset)g.lmReset()});scrollTo(0,0);reveal()}
  $$('.nav a').forEach(function(a){a.classList.toggle('on',a.dataset.nav==v)});
  hd.classList.add('light');onScroll();if(v=='home')requestAnimationFrame(lay);
  if(v=='adventurers'&&p[1]){if(back==null)back='#adventurers';profile(p[1],+p[2]||0)}

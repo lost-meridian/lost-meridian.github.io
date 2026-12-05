@@ -43,10 +43,19 @@
   "플레이 방법을 적어 주세요.",
   "플레이 방법을 적어 주세요."
  ],
- "commands": "",
+ "commands": [],
  "comment": [
   "제작자 코멘트를 적어 주세요.",
   "두 번째 문단을 적어 주세요."
  ],
- "sign": "— 제작자"
+ "sign": "— 제작자",
+ "order": [
+  "models",
+  "persona",
+  "status",
+  "settings",
+  "plays",
+  "commands",
+  "comment"
+ ]
 }
