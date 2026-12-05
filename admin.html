@@ -386,6 +386,11 @@
     }
     async function load() {
       const [b, n, pl] = await Promise.all([getJSON("banners.json"), getJSON("news.json"), getJSON("play.json")]);
+      S.vaultBad = false;
+      if (pl && pl.vault) {
+        try { const v = await openVault(pl.vault); ["status", "commands"].forEach(k => (Array.isArray(pl[k]) ? pl[k] : []).forEach((x, i) => { if (x && typeof x === "object") x.code = (v[k] || [])[i] || ""; })); }
+        catch { S.vaultBad = true; toast("JSX 원본을 열지 못했어요. 잠그고 다시 로그인해 주세요"); }
+      }
       S.play = normPlay(pl); S.pBase = JSON.stringify(S.play);
       S.banners = clean(Array.isArray(b) ? b : []).map(x => (x._id = ++uidN, x)); S.bBase = JSON.stringify(clean(S.banners));
       S.news = sortN(Array.isArray(n) ? n : []); S.nBase = JSON.stringify(S.news); S.files = {};
@@ -853,6 +858,52 @@
     $("prevBtn").onclick = openSitePrev;
     document.addEventListener("click", e => { if (e.target.closest("[data-prev]")) openSitePrev(); });
 
+
+    /* ---------- JSX 원본 보호 ----------
+       원본 JSX는 관리자 비밀번호로 암호화해 play.json의 vault에만 저장하고,
+       사이트에는 변환·난독화한 코드(js)만 올려요. */
+    const VAULT_SALT = "lost-meridian-vault-v1";
+    const OBF_URL = "https://cdn.jsdelivr.net/npm/javascript-obfuscator@4.2.2/dist/index.browser.js";
+    const BABEL_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js";
+    const b64 = u8 => bytesB64(u8), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    async function deriveVaultKey(pw) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(VAULT_SALT), iterations: 150000, hash: "SHA-256" }, base, 256);
+      return b64(new Uint8Array(bits));
+    }
+    const vaultKey = () => { try { return sessionStorage.getItem("lm_vk"); } catch { return null; } };
+    const aesKey = () => crypto.subtle.importKey("raw", unb64(vaultKey()), "AES-GCM", false, ["encrypt", "decrypt"]);
+    async function sealVault(obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(), new TextEncoder().encode(JSON.stringify(obj))));
+      return { v: 1, iv: b64(iv), ct: b64(ct) };
+    }
+    async function openVault(vt) {
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(vt.iv) }, await aesKey(), unb64(vt.ct));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    const loadScript = (src, test) => test() ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요")); document.head.appendChild(s); });
+    async function protectJsx(code) {
+      await loadScript(BABEL_URL, () => window.Babel);
+      await loadScript(OBF_URL, () => window.JavaScriptObfuscator);
+      const js = LMJSX.compile(code, window.Babel);
+      return JavaScriptObfuscator.obfuscate(js, { compact: true, stringArray: true, stringArrayEncoding: ["base64"], stringArrayThreshold: 0.75, identifierNamesGenerator: "hexadecimal", renameGlobals: true, selfDefending: false, controlFlowFlattening: false, deadCodeInjection: false, sourceType: "module" }).getObfuscatedCode();
+    }
+    async function publicPlay(P) {
+      const out = clone(P), codes = {};
+      for (const k of ["status", "commands"]) {
+        codes[k] = P[k].map(x => x.code);
+        out[k] = [];
+        for (const x of P[k]) {
+          let js = "";
+          if (x.code.trim()) { try { js = await protectJsx(x.code); } catch (e) { throw new Error(`${k === "status" ? "상태창" : "명령어"} "${x.name || "이름 없음"}" 코드를 변환하지 못했어요 (${e.message})`); } }
+          out[k].push({ name: x.name, js, showDesc: x.showDesc, desc: x.desc });
+        }
+      }
+      out.vault = await sealVault(codes);
+      return out;
+    }
+
     /* ---------- GitHub 연결 ---------- */
     function openConn(msg) {
       const g = gh() || {}, q = ghGuess();
@@ -922,10 +973,12 @@
           S.nBase = JSON.stringify(S.news);
         }
         if (pN) {
+          if (S.vaultBad) throw new Error("JSX 원본을 열지 못한 상태라 플레이 안내는 올리지 않았어요. 잠그고 다시 로그인해 주세요");
+          say("JSX 코드 보호 처리 중…");
+          const out = await publicPlay(S.play);
           say("플레이 안내 올리는 중…");
-          const out = clone(S.play);
           await ghPut("play.json", textB64(JSON.stringify(out, null, 1) + "\n"), "플레이 안내 수정");
-          S.pBase = JSON.stringify(out);
+          S.pBase = JSON.stringify(S.play);
         }
         S.busy = false; renderAll(); toast("사이트에 올렸어요! 1~2분 뒤에 보여요");
       } catch (err) { S.busy = false; renderAll(); toast("올리지 못했어요: " + err.message); }
@@ -937,15 +990,15 @@
     $("lockForm").addEventListener("submit", async e => {
       e.preventDefault();
       if (!window.crypto || !crypto.subtle) { $("pwErr").textContent = "이 주소에서는 열 수 없어요. https:// 사이트 주소로 열어 주세요."; return; }
-      if (await sha256($("pw").value) === PASSWORD_HASH) unlock();
+      if (await sha256($("pw").value) === PASSWORD_HASH) { try { sessionStorage.setItem("lm_vk", await deriveVaultKey($("pw").value)); } catch {} unlock(); }
       else { $("pwErr").textContent = "비밀번호가 달라요"; $("pw").select(); }
     });
     $("lockBtn").onclick = async () => {
       if (allChanges() && !(await confirmBox("아직 안 올린 변경이 있어요\n잠그면 이 변경은 사라져요", "잠그기"))) return;
-      try { sessionStorage.removeItem("lm_admin_ok"); } catch {}
+      try { sessionStorage.removeItem("lm_admin_ok"); sessionStorage.removeItem("lm_vk"); } catch {}
       S.banners = []; S.news = []; S.files = {}; S.bBase = S.nBase = "[]"; location.reload();
     };
-    try { if (sessionStorage.getItem("lm_admin_ok") === PASSWORD_HASH) unlock(); else $("pw").focus(); } catch { $("pw").focus(); }
+    try { if (sessionStorage.getItem("lm_admin_ok") === PASSWORD_HASH && sessionStorage.getItem("lm_vk")) unlock(); else $("pw").focus(); } catch { $("pw").focus(); }
   </script>
 </body>
 </html>
