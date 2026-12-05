@@ -167,6 +167,10 @@
     .pf-ord { display: flex; margin-left: 4px; } .pf-h h4 + .pf-ord { margin-left: auto; } .pf-ord .icon { width: 30px; height: 30px; }
     .pf-row .pf-f > .f { font-size: .8rem; }
     .pf-row textarea.pf-code { min-height: 170px; font: 500 .78rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
+    .pf-card.fold .pf-h { cursor: pointer; margin: -16px; padding: 16px; border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+    .pf-card.fold.open .pf-h { margin-bottom: 0; }
+    .pf-car { width: 8px; height: 8px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(-45deg); flex-shrink: 0; margin-right: 2px; transition: transform .15s; }
+    .pf-card.open .pf-car { transform: rotate(45deg); margin-top: -4px; }
     .pf-chk { display: flex; gap: 14px; flex-wrap: wrap; }
     .pf-card > .f textarea.pf-code { min-height: 220px; font: 500 .8rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
     .pf-pvw { border-radius: 14px; background: var(--cream); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -797,7 +801,12 @@
         <button class="icon" data-pfm="${key}.${i}.1" ${i === arr.length - 1 ? "disabled" : ""} aria-label="아래로">${I.down}</button>
         <button class="icon del" data-pfd="${key}.${i}" aria-label="삭제">${I.del}</button></div></div>`).join("") + `<button class="pf-add" data-pfa="${key}">+ ${d.add}</button>`;
     }
-    const pfCard = (en, title, inner, key) => `<div class="pf-card"><div class="pf-h"><h4>${title}</h4>${en ? `<small>${en}</small>` : ""}${key ? (() => { const i = S.play.order.indexOf(key), n = S.play.order.length; return `<span class="pf-ord"><button class="icon" data-pfo="${key}.-1" ${i === 0 ? "disabled" : ""} aria-label="단락 위로">${I.up}</button><button class="icon" data-pfo="${key}.1" ${i === n - 1 ? "disabled" : ""} aria-label="단락 아래로">${I.down}</button></span>`; })() : ""}</div>${inner}</div>`;
+    const pfOpen = new Set();
+    const pfCard = (en, title, inner, key) => {
+      const open = !key || pfOpen.has(key);
+      const ord = key ? (() => { const i = S.play.order.indexOf(key), n = S.play.order.length; return `<span class="pf-ord"><button class="icon" data-pfo="${key}.-1" ${i === 0 ? "disabled" : ""} aria-label="단락 위로">${I.up}</button><button class="icon" data-pfo="${key}.1" ${i === n - 1 ? "disabled" : ""} aria-label="단락 아래로">${I.down}</button></span>` })() : "";
+      return `<div class="pf-card${key ? " fold" : ""}${open ? " open" : ""}"><div class="pf-h"${key ? ` data-pft="${key}"` : ""}>${key ? `<span class="pf-car"></span>` : ""}<h4>${title}</h4>${en ? `<small>${en}</small>` : ""}${ord}</div>${open ? inner : ""}</div>`;
+    };
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
     const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으세요 · 모습은 "사이트 미리보기"에서 확인해요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label>`;
     const pvT = {};
@@ -837,6 +846,7 @@
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }
       const a = e.target.closest("[data-pfa]"); if (a) { const k = a.dataset.pfa; S.play[k].push(PL[k].blank()); renderPlay(); renderStatus(); const f = $("playForm").querySelectorAll(`[data-pf^="${k}.${S.play[k].length - 1}"]`)[0]; if (f) f.focus(); return; }
+      const tg = e.target.closest("[data-pft]"); if (tg && !e.target.closest("[data-pfo]")) { const k = tg.dataset.pft; pfOpen.has(k) ? pfOpen.delete(k) : pfOpen.add(k); return renderPlay(); }
       const so = e.target.closest("[data-pfo]"); if (so) { const [k, d] = so.dataset.pfo.split("."), o = S.play.order, i = o.indexOf(k), j = i + +d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; renderPlay(); renderStatus(); const c = document.querySelector(`[data-pfo="${k}.${d}"]`); if (c) c.closest(".pf-card").scrollIntoView({ block: "center" }); return; }
       const m = e.target.closest("[data-pfm]"); if (m) { const [k, i, d] = m.dataset.pfm.split("."), arr = S.play[k], j = +i + +d; [arr[+i], arr[j]] = [arr[j], arr[+i]]; renderPlay(); return renderStatus(); }
       const d = e.target.closest("[data-pfd]"); if (d) { const [k, i] = d.dataset.pfd.split("."); if (!(await confirmBox(`${PL[k].title} ${+i + 1}번을 지울까요?`, "지우기"))) return; S.play[k].splice(+i, 1); renderPlay(); return renderStatus(); }
