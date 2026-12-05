@@ -171,6 +171,17 @@
     .pf-card.fold.open .pf-h { margin-bottom: 0; }
     .pf-car { width: 8px; height: 8px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(-45deg); flex-shrink: 0; margin-right: 2px; transition: transform .15s; }
     .pf-card.open .pf-car { transform: rotate(45deg); margin-top: -4px; }
+    .pf-sb { font-style: normal; font-size: .68rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: var(--butter); color: var(--wine); flex-shrink: 0; }
+    .pf-soon { display: flex; gap: 6px; }
+    .pf-soon button { flex: 1; height: 38px; border-radius: 11px; background: var(--soft); color: var(--sub); font-weight: 800; font-size: .82rem; }
+    .pf-soon button.on { background: var(--navy); color: #fff; }
+    .nimg { display: flex; flex-direction: column; gap: 8px; margin-top: -6px; }
+    .nthumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nth { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--soft); }
+    .nth img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .nth button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: rgba(13,16,38,.6); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .nth button svg { width: 12px; height: 12px; }
+    .nth span { position: absolute; left: 4px; bottom: 4px; min-width: 18px; height: 18px; border-radius: 9px; background: #fff; color: var(--wine); font-size: .66rem; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
     .pf-chk { display: flex; gap: 14px; flex-wrap: wrap; }
     .pf-card > .f textarea.pf-code { min-height: 220px; font: 500 .8rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
     .pf-pvw { border-radius: 14px; background: var(--cream); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -381,7 +392,7 @@
 
     /* ---------- 데이터 ---------- */
     let uidN = 0;
-    const S = { banners: [], bBase: "[]", news: [], nBase: "[]", play: null, pBase: "null", files: {}, prev: {}, busy: false };
+    const S = { banners: [], bBase: "[]", news: [], nBase: "[]", play: null, pBase: "null", files: {}, prev: {}, nfiles: {}, nprev: {}, busy: false };
     const clean = list => list.map(b => { const o = {}; if (b.nick == null && b.title != null) b.nick = b.title; FIELDS.forEach(k => o[k] = String(b[k] ?? "")); return o; });
     const sortN = a => a.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
     async function getJSON(path) {
@@ -422,7 +433,8 @@
         plays: A(P.plays).map(str),
         commands: jItems(P.commands),
         order: (o => (ORD.forEach(k => o.includes(k) || o.push(k)), o))(A(P.order).filter((k, i, a) => ORD.includes(k) && a.indexOf(k) === i)),
-                comment: A(P.comment).map(str), sign: str(P.sign)
+                comment: A(P.comment).map(str), sign: str(P.sign),
+        soon: Object.fromEntries(ORD.filter(k => P.soon && P.soon[k]).map(k => [k, true]))
       };
     }
 
@@ -763,8 +775,42 @@
         <div class="f">분류<div class="chips" id="nCats">${CATS.map(c => `<button type="button" data-cat="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("")}</div></div>
         <label class="f">날짜<input type="date" id="n_d" value="${(cur ? cur.d : today()).replace(/\./g, "-")}" /></label>
         <label class="f">제목<input type="text" id="n_t" value="${esc(cur ? cur.t : "")}" /></label>
-        ${html ? `<div class="note">이 글은 디자인이 들어간 글이라 본문은 여기서 고칠 수 없어요. 분류·날짜·제목만 바뀌어요.</div>` : `<label class="f">본문 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea id="n_b">${esc(cur ? bodyText(cur.b) : "")}</textarea></label>`}`,
+        ${html ? `<div class="note">이 글은 디자인이 들어간 글이라 본문은 여기서 고칠 수 없어요. 분류·날짜·제목만 바뀌어요.</div>` : `<label class="f">본문 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea id="n_b">${esc(cur ? bodyText(cur.b) : "")}</textarea></label>
+        <div class="nimg"><div class="btn-row"><label class="btn btn-ghost btn-sm file-btn">사진 넣기<input type="file" accept="image/*" id="nFile" /></label><button type="button" class="btn btn-ghost btn-sm" id="nPaste">복사한 사진 붙여넣기</button><span class="tiny" id="nInfo">글쓴 자리(커서 위치)에 사진이 들어가요</span></div><div class="nthumbs" id="nThumbs"></div></div>`}`,
         `<button class="btn btn-ghost" id="nCancel">취소</button><button class="btn btn-main" id="nDone">${isNew ? "추가하기" : "완료"}</button>`);
+      if (!html) {
+        const ta = $("n_b");
+        const thumbs = () => {
+          const list = [...ta.value.matchAll(/^!\[[^\]]*\]\(([^)\s]+)\)$/gm)].map(m => m[1]);
+          $("nThumbs").innerHTML = list.map((src, k) => `<div class="nth"><img src="${esc(src.startsWith("new:") ? (S.nprev[src.slice(4)] || "") : src)}" alt="" onerror="rawFallback(this)" /><button type="button" data-nrm="${esc(src)}" aria-label="사진 빼기">${I.x}</button><span>${k + 1}</span></div>`).join("");
+        };
+        const insert = id => {
+          const v = ta.value, at = ta.selectionStart ?? v.length, before = v.slice(0, at).replace(/\s*$/, ""), after = v.slice(at).replace(/^\s*/, "");
+          const line = `![](new:${id})`;
+          ta.value = (before ? before + "\n\n" : "") + line + (after ? "\n\n" + after : "");
+          const pos = (before ? before.length + 2 : 0) + line.length; ta.setSelectionRange(pos, pos); thumbs();
+        };
+        const handle = async f0 => {
+          const f = await withType(f0);
+          if (!f) return toast("사진 파일(PNG·JPG·WebP·GIF·HEIC)만 넣을 수 있어요");
+          if (f.size > 30 * 1024 * 1024) return toast("30MB보다 작은 사진을 골라 주세요");
+          $("nInfo").textContent = "사진을 정리하는 중…";
+          try {
+            const r = await cleanImage(f, x => { if ($("nInfo")) $("nInfo").textContent = x; });
+            const id = "n" + (++uidN); S.nfiles[id] = r.file; S.nprev[id] = URL.createObjectURL(r.file);
+            insert(id); if ($("nInfo")) $("nInfo").textContent = `사진을 넣었어요 · ${r.w} × ${r.h}`;
+          } catch (err) { if ($("nInfo")) $("nInfo").textContent = err && err.message === "heic" ? "HEIC 사진을 바꾸지 못했어요. 캡처한 사진으로 넣어 주세요" : "이 사진은 열 수 없어요. 다른 사진으로 해 주세요"; }
+        };
+        $("nFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) handle(f); };
+        $("nPaste").onclick = async () => {
+          try { const items = await navigator.clipboard.read(); for (const it of items) { const ty = it.types.find(x => x.startsWith("image/")); if (ty) { const bl = await it.getType(ty); return handle(new File([bl], "paste." + (ty.split("/")[1] || "png").replace("jpeg", "jpg"), { type: ty })); } } toast("복사한 사진이 없어요"); }
+          catch { toast("본문 칸을 길게 눌러 붙여넣기를 해 주세요"); }
+        };
+        ta.addEventListener("paste", e => { const f = [...(e.clipboardData && e.clipboardData.files || [])][0]; if (f) { e.preventDefault(); handle(f); } });
+        ta.addEventListener("input", thumbs);
+        $("nThumbs").onclick = e => { const b = e.target.closest("[data-nrm]"); if (!b) return; const src = b.dataset.nrm; ta.value = ta.value.split(/\n\s*\n/).filter(p => p.trim() !== `![](${src})`).join("\n\n"); thumbs(); };
+        thumbs();
+      }
       $("nCats").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; cat = b.dataset.cat; $("nCats").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
       $("nCancel").onclick = closeEditor;
       $("nDone").onclick = () => {
@@ -803,9 +849,9 @@
     }
     const pfOpen = new Set();
     const pfCard = (en, title, inner, key) => {
-      const open = !key || pfOpen.has(key);
+      const open = !key || pfOpen.has(key), soon = !!(key && S.play.soon[key]);
       const ord = key ? (() => { const i = S.play.order.indexOf(key), n = S.play.order.length; return `<span class="pf-ord"><button class="icon" data-pfo="${key}.-1" ${i === 0 ? "disabled" : ""} aria-label="단락 위로">${I.up}</button><button class="icon" data-pfo="${key}.1" ${i === n - 1 ? "disabled" : ""} aria-label="단락 아래로">${I.down}</button></span>` })() : "";
-      return `<div class="pf-card${key ? " fold" : ""}${open ? " open" : ""}"><div class="pf-h"${key ? ` data-pft="${key}"` : ""}>${key ? `<span class="pf-car"></span>` : ""}<h4>${title}</h4>${en ? `<small>${en}</small>` : ""}${ord}</div>${open ? inner : ""}</div>`;
+      return `<div class="pf-card${key ? " fold" : ""}${open ? " open" : ""}"><div class="pf-h"${key ? ` data-pft="${key}"` : ""}>${key ? `<span class="pf-car"></span>` : ""}<h4>${title}</h4>${soon ? `<em class="pf-sb">준비 중</em>` : ""}${en ? `<small>${en}</small>` : ""}${ord}</div>${open ? (key ? `<div class="pf-soon" data-soonk="${key}"><button data-soon="0" class="${soon ? "" : "on"}">보이기</button><button data-soon="1" class="${soon ? "on" : ""}">준비 중으로 가리기</button></div>${soon ? `<div class="tiny">사이트에는 이 단락 제목과 \u201c준비 중입니다\u201d만 보여요. 내용은 미리 고쳐 둘 수 있어요</div>` : ""}` : "") + inner : ""}</div>`;
     };
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
     const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으세요 · 모습은 "사이트 미리보기"에서 확인해요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label>`;
@@ -846,6 +892,7 @@
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }
       const a = e.target.closest("[data-pfa]"); if (a) { const k = a.dataset.pfa; S.play[k].push(PL[k].blank()); renderPlay(); renderStatus(); const f = $("playForm").querySelectorAll(`[data-pf^="${k}.${S.play[k].length - 1}"]`)[0]; if (f) f.focus(); return; }
+      const sb = e.target.closest("[data-soon]"); if (sb) { const k = sb.closest("[data-soonk]").dataset.soonk; if (sb.dataset.soon === "1") S.play.soon[k] = true; else delete S.play.soon[k]; renderPlay(); return renderStatus(); }
       const tg = e.target.closest("[data-pft]"); if (tg && !e.target.closest("[data-pfo]")) { const k = tg.dataset.pft; pfOpen.has(k) ? pfOpen.delete(k) : pfOpen.add(k); return renderPlay(); }
       const so = e.target.closest("[data-pfo]"); if (so) { const [k, d] = so.dataset.pfo.split("."), o = S.play.order, i = o.indexOf(k), j = i + +d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; renderPlay(); renderStatus(); const c = document.querySelector(`[data-pfo="${k}.${d}"]`); if (c) c.closest(".pf-card").scrollIntoView({ block: "center" }); return; }
       const m = e.target.closest("[data-pfm]"); if (m) { const [k, i, d] = m.dataset.pfm.split("."), arr = S.play[k], j = +i + +d; [arr[+i], arr[j]] = [arr[j], arr[+i]]; renderPlay(); return renderStatus(); }
@@ -984,6 +1031,16 @@
           S.bBase = JSON.stringify(out);
         }
         if (nN) {
+          const ids = [...new Set(S.news.flatMap(n => Array.isArray(n.b) ? n.b : []).map(p => (/^!\[[^\]]*\]\(new:([^)\s]+)\)$/.exec(p) || [])[1]).filter(Boolean))];
+          const st = stamp();
+          for (let k = 0; k < ids.length; k++) {
+            const f = S.nfiles[ids[k]]; if (!f) throw new Error("넣은 사진을 찾지 못했어요. 그 사진을 다시 넣어 주세요");
+            const ext = ((f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "jpg").toLowerCase(), path = `images/news/${st}-${k + 1}.${ext}`;
+            say(`소식 사진 올리는 중 (${k + 1}/${ids.length})…`);
+            await ghPut(path, await fileB64(f), "소식 사진");
+            S.news.forEach(n => { if (Array.isArray(n.b)) n.b = n.b.map(p => p === `![](new:${ids[k]})` ? `![](${path})` : p); });
+            S.nprev[path] = S.nprev[ids[k]]; delete S.nfiles[ids[k]];
+          }
           say("소식 올리는 중…");
           const out = sortN(clone(S.news));
           await ghPut("news.json", textB64("[\n" + out.map(n => "  " + JSON.stringify(n)).join(",\n") + "\n]\n"), "소식 수정");
