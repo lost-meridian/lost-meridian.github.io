@@ -387,7 +387,7 @@
         open: !!P.open,
         models: A(P.models).map(x => ({ name: str(x.name), best: !!x.best, showWhy: !!x.showWhy, why: str(x.why) })),
         persona: str(P.persona), personaTip: str(P.personaTip),
-        status: str(P.status), statusTip: str(P.statusTip),
+        status: (typeof P.status === "string" ? [P.status] : A(P.status)).map(str).filter((x, i, a) => a.length > 1 || x.trim()), statusTip: str(P.statusTip),
         settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
         plays: A(P.plays).map(str),
         commands: (typeof P.commands === "string" ? [P.commands] : A(P.commands)).map(str).filter((x, i, a) => a.length > 1 || x.trim()),
@@ -758,6 +758,8 @@
         row: (x, i) => `<input data-pf="settings.${i}.k" value="${esc(x.k)}" placeholder="설정 항목" /><input data-pf="settings.${i}.v" value="${esc(x.v)}" placeholder="값" />` },
       plays: { title: "추천 플레이", en: "PLAY", add: "플레이 추가", blank: () => "",
         row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` },
+      status: { title: "상태창", en: "STATUS", add: "상태창 JSX 추가", blank: () => "",
+        row: (x, i) => pfJsx(`status.${i}`) },
       commands: { title: "명령어", en: "COMMAND", add: "명령어 JSX 추가", blank: () => "",
         row: (x, i) => pfJsx(`commands.${i}`) }
     };
@@ -787,13 +789,13 @@
         P.order.map(k => ({
           models: () => pfCard("MODEL", "추천 모델", pfList("models"), k),
           persona: () => pfCard("PERSONA", "추천 기입사항", pfText("persona", "기입 양식", "적은 그대로 줄바꿈까지 보여요", true) + pfText("personaTip", "TIP", "", false), k),
-          status: () => pfCard("STATUS", "상태창", pfJsx("status") + pfText("statusTip", "TIP", "비워 두면 안 보여요", false), k),
+          status: () => pfCard("STATUS", "상태창", pfList("status") + pfText("statusTip", "TIP", "비워 두면 안 보여요", false), k),
           settings: () => pfCard("SETTING", "추천 설정", pfList("settings"), k),
           plays: () => pfCard("PLAY", "추천 플레이", pfList("plays"), k),
           commands: () => pfCard("COMMAND", "명령어", pfList("commands"), k),
           comment: () => pfCard("COMMENT", "제작자 코멘트", `<label class="f">코멘트 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea data-pf="comment">${esc(P.comment.join("\n\n"))}</textarea></label>` + pfText("sign", "서명", "", false), k)
         })[k]()).join("");
-      ["status", ...P.commands.map((_, i) => "commands." + i)].forEach(pfPreview);
+      [...P.status.map((_, i) => "status." + i), ...P.commands.map((_, i) => "commands." + i)].forEach(pfPreview);
     }
     function pfSet(path, val) {
       const k = path.split("."), P = S.play;
@@ -804,7 +806,7 @@
     }
     $("playForm").addEventListener("input", e => { const t = e.target.closest("[data-pf]"); if (!t || S.busy) return; pfSet(t.dataset.pf, t.type === "checkbox" ? t.checked : t.value); renderStatus();
       if (t.hasAttribute("data-pfr")) renderPlay();
-      const k = t.dataset.pf; if (k === "status" || k.startsWith("commands.")) { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
+      const k = t.dataset.pf; if (k.startsWith("status.") || k.startsWith("commands.")) { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
     $("playForm").addEventListener("click", async e => {
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }

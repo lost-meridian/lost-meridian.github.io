@@ -1163,7 +1163,8 @@ function jx(c){var i=J.length;J.push(c);return '<div class="pjsx" data-j="'+i+'"
 var m=A(P.models).filter(function(x){return x.name||x.why});
 if(m.length)S.models='<div class="pc"><small>MODEL</small><h3>추천 모델</h3><div class="models">'+m.map(function(x,i){return '<div class="mo"><span class="n">'+(i+1)+'</span><b>'+esc(x.name)+(x.best?'<em>BEST</em>':'')+'</b>'+(x.showWhy&&x.why?'<span>'+T(x.why)+'</span>':'')+'</div>'}).join('')+'</div></div>';
 if(P.persona||P.personaTip)S.persona='<div class="pc"><small>PERSONA</small><h3>추천 기입사항</h3>'+(P.persona?'<pre class="cp">'+esc(P.persona)+'</pre>':'')+(P.personaTip?'<p class="tip"><b>TIP</b>'+T(P.personaTip)+'</p>':'')+'</div>';
-if(String(P.status||'').trim())S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3>'+jx(P.status)+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
+var sts=(typeof P.status=='string'?[P.status]:A(P.status)).filter(function(x){return String(x||'').trim()});
+if(sts.length)S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3><div class="pjl">'+sts.map(jx).join('')+'</div>'+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
 var st=A(P.settings).filter(function(x){return x.k||x.v}),pl=A(P.plays).filter(Boolean);
 if(st.length)S.settings='<div class="pc"><small>SETTING</small><h3>추천 설정</h3><div class="kv">'+st.map(function(x){return '<div><span>'+esc(x.k)+'</span><span>'+T(x.v)+'</span></div>'}).join('')+'</div></div>';
 if(pl.length)S.plays='<div class="pc"><small>PLAY</small><h3>추천 플레이</h3><ol class="ol">'+pl.map(function(x){return '<li>'+T(x)+'</li>'}).join('')+'</ol></div>';
