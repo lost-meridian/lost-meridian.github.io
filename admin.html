@@ -190,8 +190,8 @@
     .sp-note { padding: 7px 16px; background: var(--butter); color: var(--navy); font-size: .76rem; font-weight: 600; }
     .sp-body { flex: 1; min-height: 0; display: flex; justify-content: center; overflow: hidden; }
     .sp-body iframe { width: 100%; max-width: 430px; height: 100%; border: 0; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-    .sp.wide .sp-body iframe { max-width: none; }
-    @media (max-width: 520px) { .sp-w { display: none; } .sp-top b { margin-right: auto; } }
+    .sp.wide .sp-body { display: block; overflow: hidden; }
+    .sp.wide .sp-body iframe { max-width: none; transform-origin: 0 0; }
 
     /* 연결 */
     .steps { display: flex; flex-direction: column; gap: 10px; }
@@ -314,7 +314,7 @@
   </div>
 
   <div class="overlay" id="overlay"><div class="editor" id="editor"></div></div>
-  <div class="sp" id="sitePrev" hidden><div class="sp-top"><b>사이트 미리보기</b><span class="sp-w" id="spW"><button data-w="m" class="on">휴대폰</button><button data-w="d">PC</button></span><button class="icon" id="spX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sp-note">아직 올리지 않은 내용으로 보여 주는 미리보기예요 · 공개 여부와 관계없이 내용이 보여요</div><div class="sp-body"><iframe id="spF" title="사이트 미리보기"></iframe></div></div>
+  <div class="sp" id="sitePrev" hidden><div class="sp-top"><b>사이트 미리보기</b><span class="sp-w" id="spW"><button data-w="m" class="on">모바일</button><button data-w="d">PC</button></span><button class="icon" id="spX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sp-note">아직 올리지 않은 내용으로 보여 주는 미리보기예요 · 공개 여부와 관계없이 내용이 보여요</div><div class="sp-body"><iframe id="spF" title="사이트 미리보기"></iframe></div></div>
   <div class="toast" id="toast"></div>
   <script src="jsx-frame.js"></script>
 
@@ -856,7 +856,7 @@
     /* 사이트 미리보기 */
     function openSitePrev() {
       const box = $("sitePrev"), f = $("spF");
-      box.hidden = false; document.body.style.overflow = "hidden";
+      box.hidden = false; document.body.style.overflow = "hidden"; spFit();
       f.src = "index.html?preview=play&t=" + Date.now() + "#play";
     }
     addEventListener("message", e => {
@@ -864,7 +864,14 @@
       const f = $("spF"); if (e.source === f.contentWindow) f.contentWindow.postMessage({ lmPlay: clone(S.play) }, location.origin);
     });
     $("spX").onclick = () => { $("sitePrev").hidden = true; $("spF").src = "about:blank"; document.body.style.overflow = ""; };
-    $("spW").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; $("spW").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("sitePrev").classList.toggle("wide", b.dataset.w === "d"); };
+    $("spW").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; $("spW").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("sitePrev").classList.toggle("wide", b.dataset.w === "d"); spFit(); };
+    function spFit() {
+      const f = $("spF"), body = f.parentElement;
+      if (!$("sitePrev").classList.contains("wide")) { f.style.width = f.style.height = f.style.transform = ""; return; }
+      const W = 1280, sc = Math.min(1, body.clientWidth / W);
+      f.style.width = W + "px"; f.style.height = Math.ceil(body.clientHeight / sc) + "px"; f.style.transform = sc < 1 ? `scale(${sc})` : "";
+    }
+    addEventListener("resize", spFit);
     $("prevBtn").onclick = openSitePrev;
     document.addEventListener("click", e => { if (e.target.closest("[data-prev]")) openSitePrev(); });
 
