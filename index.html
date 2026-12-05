@@ -933,6 +933,20 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none;-webkit-use
 .sld.clone{pointer-events:none}
 [data-play]{gap:56px}[data-play] .pc{padding:0;border-radius:0;background:none;box-shadow:none}[data-play] .two{gap:56px}
 @media(max-width:560px){[data-play]{gap:44px}[data-play] .two{gap:44px}}
+.w.bento{grid-template-areas:"v v n n" "v v r r" "a b c d"}
+.btile.vt{grid-area:v;display:flex;flex-direction:column;gap:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.trl-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.trl-h small{font-size:11px;font-weight:900;letter-spacing:.24em;color:var(--wine)}
+.trl-h b{font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--navy)}
+.trl-h span{font-size:12.5px;color:var(--sub)}
+.trl-v{position:relative;display:block;width:100%;flex:1;min-height:0;aspect-ratio:16/9;padding:0;border:0;border-radius:14px;overflow:hidden;background:#0d1026;cursor:pointer}
+.trl-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.trl-v:hover img{transform:scale(1.03)}
+.trl-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.trl-pb{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;box-shadow:0 8px 28px #0d102640}
+.trl-pb:after{content:'';position:absolute;left:24px;top:19px;border-left:18px solid var(--wine);border-top:11px solid transparent;border-bottom:11px solid transparent}
+@media(max-width:900px){.w.bento{grid-template-areas:"v v" "n n" "r r" "a b" "c d"}}
+@media(max-width:560px){.trl-v{border-radius:12px}.trl-pb{width:52px;height:52px;margin:-26px 0 0 -26px}.trl-pb:after{left:21px;top:16px;border-left-width:15px;border-top-width:10px;border-bottom-width:10px}}
 .psn{padding:30px 16px;border-radius:14px;background:var(--soft);text-align:center;font-size:14px;font-weight:700;color:var(--sub)}
 .aimg{margin:20px 0}.aimg img{display:block;width:100%;height:auto;border-radius:14px;background:var(--soft)}
 .pjsx{margin-top:4px}.pjl{display:grid;gap:14px}.pcm h4{margin:0 0 8px;font-size:15px;font-weight:800;color:var(--navy)}.pcm p{margin:8px 0 0;font-size:13.5px;color:var(--sub)}.pjsx iframe{border-radius:14px}
@@ -1065,6 +1079,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-drag:none;-webkit-use
 <main><section class="view" data-view="home">
 <div class="bnr"><div class="w"><div class="vp"><div class="trk"></div></div><div class="btabs"></div></div></div>
 <div class="w bento">
+<div class="btile vt"><div class="trl-h"><small>TRAILER</small><b>LOST MERIDIAN</b><span>영상·음악 SUNFEATHER_W</span></div><button class="trl-v" data-yt="zHzwzNuALpk" aria-label="LOST MERIDIAN 영상 재생"><img src="images/trailer.webp" alt="" loading="lazy" decoding="async"><i class="trl-pb"></i></button></div>
 <div class="btile bnews"><div class="bh"><b>소식</b><a class="plus" href="#news" aria-label="소식 더보기"></a></div><div class="bn-l" data-nl></div></div>
 <a class="btile briv" href="#guild"><div class="bh"><small>VALTERN RIVALS</small><span class="plus"></span></div><div class="bg2"><div class="bg-g"><span class="bg-r">01<small>월간 1위</small></span><b>벡터</b><span class="bg-e">VECTOR</span><span class="bg-t">제작 특화</span></div><span class="bvs">VS</span><div class="bg-g"><span class="bg-r">02<small>월간 2위</small></span><b>바이퍼</b><span class="bg-e">VIPER</span><span class="bg-t">전투 특화</span></div></div><p>발테른 서버 월간 레이드 순위 1위와 2위</p></a>
 <a class="bq q1" href="#world"><small>WORLD</small><b>세계관</b><span>두 장의 지도와 세 시작 도시</span><i></i></a><a class="bq q2" href="#guide"><small>GAME GUIDE</small><b>게임 가이드</b><span>레이드·장비·첨탑·PvP</span><i></i></a><a class="bq q3" href="#adventurers"><small>ADVENTURERS</small><b>모험가 직업</b><span>열두 전투 직업과 생활 직업</span><i></i></a><a class="bq q4" href="#play"><small>HOW TO PLAY</small><b>플레이 안내</b><span>추천 모델·명령어·시스템</span><i></i></a>
@@ -1193,6 +1208,8 @@ else try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if
 /* GitHub Pages: news.json next to the page overrides the built-in list */
 window.LM_REMOTE=false;try{fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){if(!Array.isArray(a))return;window.LM_REMOTE=true;N.length=0;a.forEach(function(x){N.push(x)});N.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});try{localStorage.removeItem('lm_news_draft')}catch(e){}renderNews()}).catch(function(){})}catch(e){}
 function article(i){if(isNaN(+i)){i=N.findIndex(function(x){return x.t==i})}var n=N[+i];if(!n)return;open('<div class="art"><span class="tag '+CAT[n.c]+'">'+esc(n.c)+'</span><h1>'+esc(n.t)+'</h1><div class="mm"><span>'+'제작자'+'</span><span>'+esc(n.d)+'</span></div><div class="bd">'+(Array.isArray(n.b)?n.b.map(function(p){var m=/^!\[[^\]]*\]\(([^)\s]+)\)$/.exec(p);return m?'<figure class="aimg"><img src="'+esc(m[1])+'" alt="" loading="lazy"></figure>':'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join(''):n.b)+'</div></div>')}
+/* 홈 영상: 누르면 그 자리에서 유튜브 재생 */
+$$('.trl-v[data-yt]').forEach(function(b){b.onclick=function(){if(b.querySelector('iframe'))return;var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.yt+'?autoplay=1&rel=0&playsinline=1';f.title='LOST MERIDIAN';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.appendChild(f);b.style.cursor='default'}});
 /* 이미지 저장 막기: 오른쪽 클릭·꾹 누르기 메뉴, 끌어서 저장 */
 document.addEventListener('contextmenu',function(e){if(e.target.closest('img,.sld,.im,.gimg'))e.preventDefault()});
 document.addEventListener('dragstart',function(e){if(e.target.tagName=='IMG')e.preventDefault()});
