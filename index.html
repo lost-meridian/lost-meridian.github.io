@@ -1163,18 +1163,20 @@ function jx(c){var i=J.length;J.push(c);return '<div class="pjsx" data-j="'+i+'"
 var m=A(P.models).filter(function(x){return x.name||x.why});
 if(m.length)S.models='<div class="pc"><small>MODEL</small><h3>추천 모델</h3><div class="models">'+m.map(function(x,i){return '<div class="mo"><span class="n">'+(i+1)+'</span><b>'+esc(x.name)+(x.best?'<em>BEST</em>':'')+'</b>'+(x.showWhy&&x.why?'<span>'+T(x.why)+'</span>':'')+'</div>'}).join('')+'</div></div>';
 if(P.persona||P.personaTip)S.persona='<div class="pc"><small>PERSONA</small><h3>추천 기입사항</h3>'+(P.persona?'<pre class="cp">'+esc(P.persona)+'</pre>':'')+(P.personaTip?'<p class="tip"><b>TIP</b>'+T(P.personaTip)+'</p>':'')+'</div>';
-var sts=(typeof P.status=='string'?[P.status]:A(P.status)).filter(function(x){return String(x||'').trim()});
-if(sts.length)S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3><div class="pjl">'+sts.map(jx).join('')+'</div>'+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
+function jitems(v){return (typeof v=='string'?[v]:A(v)).map(function(x){return typeof x=='string'?{code:x}:(x||{})}).filter(function(x){return String(x.code||'').trim()||x.name})}
+function jitem(x){return '<div class="pcm">'+(x.name?'<h4>'+esc(x.name)+'</h4>':'')+(String(x.code||'').trim()?jx(x.code):'')+(x.showDesc&&x.desc?'<p>'+T(x.desc)+'</p>':'')+'</div>'}
+var sts=jitems(P.status);
+if(sts.length)S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3><div class="pjl">'+sts.map(jitem).join('')+'</div>'+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
 var st=A(P.settings).filter(function(x){return x.k||x.v}),pl=A(P.plays).filter(Boolean);
 if(st.length)S.settings='<div class="pc"><small>SETTING</small><h3>추천 설정</h3><div class="kv">'+st.map(function(x){return '<div><span>'+esc(x.k)+'</span><span>'+T(x.v)+'</span></div>'}).join('')+'</div></div>';
 if(pl.length)S.plays='<div class="pc"><small>PLAY</small><h3>추천 플레이</h3><ol class="ol">'+pl.map(function(x){return '<li>'+T(x)+'</li>'}).join('')+'</ol></div>';
-var cm=(typeof P.commands=='string'?[P.commands]:A(P.commands)).map(function(x){return typeof x=='string'?{code:x}:(x||{})}).filter(function(x){return String(x.code||'').trim()||x.name});
+var cm=jitems(P.commands);
 var co=A(P.comment).filter(Boolean);
 if(co.length||P.sign)S.comment='<div class="pc cmt"><small>COMMENT</small><h3>제작자 코멘트</h3>'+co.map(function(x){return '<p>'+T(x)+'</p>'}).join('')+(P.sign?'<p class="sg">'+esc(P.sign)+'</p>':'')+'</div>';
 var o=A(P.order).filter(function(k){return ORD.indexOf(k)>=0});ORD.forEach(function(k){if(o.indexOf(k)<0)o.push(k)});
 var h='',ks=o.filter(function(k){return k=='commands'?cm.length:S[k]});
 for(var i=0;i<ks.length;i++){var k=ks[i],n=ks[i+1];
- if(k=='commands'){h+='<div class="pc"><small>COMMAND</small><h3>명령어</h3><div class="pjl">'+cm.map(function(x){return '<div class="pcm">'+(x.name?'<h4>'+esc(x.name)+'</h4>':'')+(String(x.code||'').trim()?jx(x.code):'')+(x.showDesc&&x.desc?'<p>'+T(x.desc)+'</p>':'')+'</div>'}).join('')+'</div></div>';continue}
+ if(k=='commands'){h+='<div class="pc"><small>COMMAND</small><h3>명령어</h3><div class="pjl">'+cm.map(jitem).join('')+'</div></div>';continue}
  if((k=='settings'&&n=='plays')||(k=='plays'&&n=='settings')){h+='<div class="two" style="margin-top:0">'+S[k]+S[n]+'</div>';i++;continue}
  h+=S[k]}
 if(!h)return;box.innerHTML=h;if(intro)intro.hidden=false;

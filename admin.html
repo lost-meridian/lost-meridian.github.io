@@ -397,6 +397,10 @@
     const pChanges = () => S.play && JSON.stringify(S.play) !== S.pBase ? 1 : 0;
     const allChanges = () => bChanges() + nChanges() + pChanges();
     const ORD = ["models", "persona", "status", "settings", "plays", "commands", "comment"];
+    function jItems(v) {
+      const str = x => String(x ?? "");
+      return (typeof v === "string" ? [v] : Array.isArray(v) ? v : []).map(x => typeof x === "string" ? { name: "", code: x, showDesc: false, desc: "" } : { name: str(x && x.name), code: str(x && x.code), showDesc: !!(x && x.showDesc), desc: str(x && x.desc) }).filter((x, i, a) => a.length > 1 || x.code.trim() || x.name);
+    }
     function normPlay(P) {
       P = P && typeof P === "object" ? P : {};
       const A = x => Array.isArray(x) ? x : [], str = x => String(x ?? "");
@@ -404,10 +408,10 @@
         open: !!P.open,
         models: A(P.models).map(x => ({ name: str(x.name), best: !!x.best, showWhy: !!x.showWhy, why: str(x.why) })),
         persona: str(P.persona), personaTip: str(P.personaTip),
-        status: (typeof P.status === "string" ? [P.status] : A(P.status)).map(str).filter((x, i, a) => a.length > 1 || x.trim()), statusTip: str(P.statusTip),
+        status: jItems(P.status), statusTip: str(P.statusTip),
         settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
         plays: A(P.plays).map(str),
-        commands: (typeof P.commands === "string" ? [P.commands] : A(P.commands)).map(x => typeof x === "string" ? { name: "", code: x, showDesc: false, desc: "" } : { name: str(x && x.name), code: str(x && x.code), showDesc: !!(x && x.showDesc), desc: str(x && x.desc) }).filter((x, i, a) => a.length > 1 || x.code.trim() || x.name),
+        commands: jItems(P.commands),
         order: (o => (ORD.forEach(k => o.includes(k) || o.push(k)), o))(A(P.order).filter((k, i, a) => ORD.includes(k) && a.indexOf(k) === i)),
                 comment: A(P.comment).map(str), sign: str(P.sign)
       };
@@ -768,6 +772,7 @@
 
 
     /* ---------- 플레이 안내 ---------- */
+    const jRow = (k, x, i, ph) => `<input data-pf="${k}.${i}.name" value="${esc(x.name)}" placeholder="${ph}" />` + pfJsx(`${k}.${i}.code`) + `<label class="pf-best"><input type="checkbox" data-pf="${k}.${i}.showDesc" data-pfr ${x.showDesc ? "checked" : ""} />설명 보이기</label>${x.showDesc ? `<textarea data-pf="${k}.${i}.desc" placeholder="설명">${esc(x.desc)}</textarea>` : ""}`;
     const PL = {
       models: { title: "추천 모델", en: "MODEL", add: "모델 추가", blank: () => ({ name: "", best: false, showWhy: false, why: "" }),
         row: (x, i) => `<input data-pf="models.${i}.name" value="${esc(x.name)}" placeholder="모델 이름" /><div class="pf-chk"><label class="pf-best"><input type="checkbox" data-pf="models.${i}.best" ${x.best ? "checked" : ""} />BEST 표시</label><label class="pf-best"><input type="checkbox" data-pf="models.${i}.showWhy" data-pfr ${x.showWhy ? "checked" : ""} />추천 사유 보이기</label></div>${x.showWhy ? `<textarea data-pf="models.${i}.why" placeholder="추천 사유">${esc(x.why)}</textarea>` : ""}` },
@@ -775,10 +780,10 @@
         row: (x, i) => `<input data-pf="settings.${i}.k" value="${esc(x.k)}" placeholder="설정 항목" /><input data-pf="settings.${i}.v" value="${esc(x.v)}" placeholder="값" />` },
       plays: { title: "추천 플레이", en: "PLAY", add: "플레이 추가", blank: () => "",
         row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` },
-      status: { title: "상태창", en: "STATUS", add: "상태창 JSX 추가", blank: () => "",
-        row: (x, i) => pfJsx(`status.${i}`) },
+      status: { title: "상태창", en: "STATUS", add: "상태창 추가", blank: () => ({ name: "", code: "", showDesc: false, desc: "" }),
+        row: (x, i) => jRow("status", x, i, "이름 (예: 기본 상태창)") },
       commands: { title: "명령어", en: "COMMAND", add: "명령어 추가", blank: () => ({ name: "", code: "", showDesc: false, desc: "" }),
-        row: (x, i) => `<input data-pf="commands.${i}.name" value="${esc(x.name)}" placeholder="이름 (예: /상태창)" />` + pfJsx(`commands.${i}.code`) + `<label class="pf-best"><input type="checkbox" data-pf="commands.${i}.showDesc" data-pfr ${x.showDesc ? "checked" : ""} />설명 보이기</label>${x.showDesc ? `<textarea data-pf="commands.${i}.desc" placeholder="설명">${esc(x.desc)}</textarea>` : ""}` }
+        row: (x, i) => jRow("commands", x, i, "이름 (예: /상태창)") }
     };
     function pfList(key) {
       const arr = S.play[key], d = PL[key];
