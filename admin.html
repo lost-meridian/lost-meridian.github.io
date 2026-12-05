@@ -174,6 +174,21 @@
     .pf-pvb { background: #fff; border-radius: 12px; padding: 12px; min-height: 60px; }
     .pf-pv0 { font-size: .82rem; color: var(--sub); text-align: center; padding: 18px 8px; }
 
+
+    .pf-prev { height: 44px; border-radius: 13px; background: var(--wine); color: #fff; font-weight: 800; font-size: .88rem; }
+    .sp { position: fixed; inset: 0; z-index: 40; background: #e9e9e5; display: flex; flex-direction: column; }
+    .sp[hidden] { display: none; }
+    .sp-top { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; background: #fff; box-shadow: 0 1px 0 var(--line); }
+    .sp-top b { font-size: .95rem; font-weight: 900; color: var(--navy); }
+    .sp-w { display: flex; gap: 2px; margin-left: auto; padding: 3px; border-radius: 999px; background: var(--soft); }
+    .sp-w button { padding: 5px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: var(--sub); }
+    .sp-w button.on { background: var(--navy); color: #fff; }
+    .sp-note { padding: 7px 16px; background: var(--butter); color: var(--navy); font-size: .76rem; font-weight: 600; }
+    .sp-body { flex: 1; min-height: 0; display: flex; justify-content: center; overflow: hidden; }
+    .sp-body iframe { width: 100%; max-width: 430px; height: 100%; border: 0; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .sp.wide .sp-body iframe { max-width: none; }
+    @media (max-width: 520px) { .sp-w { display: none; } .sp-top b { margin-right: auto; } }
+
     /* 연결 */
     .steps { display: flex; flex-direction: column; gap: 10px; }
     .step { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; color: var(--ink); }
@@ -288,12 +303,14 @@
     <div class="bottom">
       <div class="bottom-inner">
         <div class="status" id="status"></div>
+        <button class="btn btn-ghost hidden" id="prevBtn">미리보기</button>
         <button class="btn btn-main" id="publishBtn">사이트에 올리기</button>
       </div>
     </div>
   </div>
 
   <div class="overlay" id="overlay"><div class="editor" id="editor"></div></div>
+  <div class="sp" id="sitePrev" hidden><div class="sp-top"><b>사이트 미리보기</b><span class="sp-w" id="spW"><button data-w="m" class="on">휴대폰</button><button data-w="d">PC</button></span><button class="icon" id="spX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sp-note">아직 올리지 않은 내용으로 보여 주는 미리보기예요 · 공개 여부와 관계없이 내용이 보여요</div><div class="sp-body"><iframe id="spF" title="사이트 미리보기"></iframe></div></div>
   <div class="toast" id="toast"></div>
   <script src="jsx-frame.js"></script>
 
@@ -401,7 +418,7 @@
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
       tab = b.dataset.tab;
       document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
-      ["banners", "news", "play"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
+      ["banners", "news", "play"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab)); $("prevBtn").classList.toggle("hidden", tab !== "play");
     });
     const linkName = l => (LINKS.find(x => x[0] === l) || [, l || "이동 없음"])[1];
     const srcOf = b => S.prev[b._id] || b.img;
@@ -772,7 +789,7 @@
     }
     const pfCard = (en, title, inner, key) => `<div class="pf-card"><div class="pf-h"><h4>${title}</h4>${en ? `<small>${en}</small>` : ""}${key ? (() => { const i = S.play.order.indexOf(key), n = S.play.order.length; return `<span class="pf-ord"><button class="icon" data-pfo="${key}.-1" ${i === 0 ? "disabled" : ""} aria-label="단락 위로">${I.up}</button><button class="icon" data-pfo="${key}.1" ${i === n - 1 ? "disabled" : ""} aria-label="단락 아래로">${I.down}</button></span>`; })() : ""}</div>${inner}</div>`;
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
-    const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으면 아래에 미리보기가 나와요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label><div class="pf-pvw"><div class="pf-pvl">사이트 미리보기</div><div class="pf-pvb" data-pv="${k}"></div></div>`;
+    const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으세요 · 모습은 "사이트 미리보기"에서 확인해요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label>`;
     const pvT = {};
     const pfGet = k => { const p = k.split("."); return p.length === 1 ? S.play[k] : S.play[p[0]][+p[1]]; };
     function pfPreview(k) {
@@ -785,7 +802,7 @@
       const el = $("playForm"); if (!S.play) { el.innerHTML = ""; return; }
       const P = S.play;
       el.innerHTML =
-        pfCard("", "사이트 공개", `<div class="pf-open" id="pfOpen"><button data-open="0" class="${P.open ? "" : "on"}">공개 예정</button><button data-open="1" class="${P.open ? "on" : ""}">공개</button></div><div class="tiny">${P.open ? "아래 내용이 플레이 안내 페이지에 보여요" : "플레이 안내 페이지에 “공개 예정”만 보여요. 내용은 미리 고쳐 둘 수 있어요"}</div>`) +
+        pfCard("", "사이트 공개", `<div class="pf-open" id="pfOpen"><button data-open="0" class="${P.open ? "" : "on"}">공개 예정</button><button data-open="1" class="${P.open ? "on" : ""}">공개</button></div><button class="pf-prev" data-prev>사이트 미리보기</button><div class="tiny">${P.open ? "아래 내용이 플레이 안내 페이지에 보여요" : "플레이 안내 페이지에 “공개 예정”만 보여요. 내용은 미리 고쳐 둘 수 있어요"}</div>`) +
         P.order.map(k => ({
           models: () => pfCard("MODEL", "추천 모델", pfList("models"), k),
           persona: () => pfCard("PERSONA", "추천 기입사항", pfText("persona", "기입 양식", "적은 그대로 줄바꿈까지 보여요", true) + pfText("personaTip", "TIP", "", false), k),
@@ -795,7 +812,6 @@
           commands: () => pfCard("COMMAND", "명령어", pfList("commands"), k),
           comment: () => pfCard("COMMENT", "제작자 코멘트", `<label class="f">코멘트 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea data-pf="comment">${esc(P.comment.join("\n\n"))}</textarea></label>` + pfText("sign", "서명", "", false), k)
         })[k]()).join("");
-      [...P.status.map((_, i) => "status." + i), ...P.commands.map((_, i) => "commands." + i)].forEach(pfPreview);
     }
     function pfSet(path, val) {
       const k = path.split("."), P = S.play;
@@ -806,7 +822,7 @@
     }
     $("playForm").addEventListener("input", e => { const t = e.target.closest("[data-pf]"); if (!t || S.busy) return; pfSet(t.dataset.pf, t.type === "checkbox" ? t.checked : t.value); renderStatus();
       if (t.hasAttribute("data-pfr")) renderPlay();
-      const k = t.dataset.pf; if (k.startsWith("status.") || k.startsWith("commands.")) { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
+ });
     $("playForm").addEventListener("click", async e => {
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }
@@ -815,6 +831,22 @@
       const m = e.target.closest("[data-pfm]"); if (m) { const [k, i, d] = m.dataset.pfm.split("."), arr = S.play[k], j = +i + +d; [arr[+i], arr[j]] = [arr[j], arr[+i]]; renderPlay(); return renderStatus(); }
       const d = e.target.closest("[data-pfd]"); if (d) { const [k, i] = d.dataset.pfd.split("."); if (!(await confirmBox(`${PL[k].title} ${+i + 1}번을 지울까요?`, "지우기"))) return; S.play[k].splice(+i, 1); renderPlay(); return renderStatus(); }
     });
+
+
+    /* 사이트 미리보기 */
+    function openSitePrev() {
+      const box = $("sitePrev"), f = $("spF");
+      box.hidden = false; document.body.style.overflow = "hidden";
+      f.src = "index.html?preview=play&t=" + Date.now() + "#play";
+    }
+    addEventListener("message", e => {
+      if (e.origin !== location.origin || !e.data || !e.data.lmPlayReady) return;
+      const f = $("spF"); if (e.source === f.contentWindow) f.contentWindow.postMessage({ lmPlay: clone(S.play) }, location.origin);
+    });
+    $("spX").onclick = () => { $("sitePrev").hidden = true; $("spF").src = "about:blank"; document.body.style.overflow = ""; };
+    $("spW").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; $("spW").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("sitePrev").classList.toggle("wide", b.dataset.w === "d"); };
+    $("prevBtn").onclick = openSitePrev;
+    document.addEventListener("click", e => { if (e.target.closest("[data-prev]")) openSitePrev(); });
 
     /* ---------- GitHub 연결 ---------- */
     function openConn(msg) {

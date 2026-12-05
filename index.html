@@ -1179,7 +1179,8 @@ for(var i=0;i<ks.length;i++){var k=ks[i],n=ks[i+1];
  h+=S[k]}
 if(!h)return;box.innerHTML=h;if(intro)intro.hidden=false;
 if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){LMJSX.mount(el,J[+el.dataset.j])})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js';sc.onload=go;document.head.appendChild(sc)}}}
-try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){})}catch(e){}
+if(/[?&]preview=play\b/.test(location.search)&&parent!==window){addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||!e.data.lmPlay)return;var P=e.data.lmPlay;P.open=true;box.innerHTML='';render(P);if(!box.innerHTML)box.innerHTML='<div class="psoon"><span class="ey">PREVIEW</span><h3>내용이 비어 있습니다</h3></div>'});parent.postMessage({lmPlayReady:1},location.origin)}
+else try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){})}catch(e){}
 })();
 /* GitHub Pages: news.json next to the page overrides the built-in list */
 window.LM_REMOTE=false;try{fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){if(!Array.isArray(a))return;window.LM_REMOTE=true;N.length=0;a.forEach(function(x){N.push(x)});N.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});try{localStorage.removeItem('lm_news_draft')}catch(e){}renderNews()}).catch(function(){})}catch(e){}
