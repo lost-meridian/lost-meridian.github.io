@@ -30,7 +30,7 @@
       out = 'import * as __LMR from "react";\n' + out;
       var u = URL.createObjectURL(new Blob([out], { type: 'text/javascript' }));
       var s = document.createElement('script'); s.type = 'module';
-      s.textContent = 'import {createElement} from "react";import {createRoot} from "react-dom/client";import(' + JSON.stringify(u) + ').then(function(m){var C=m.default;if(typeof C!=="function"&&!(C&&C.$$typeof))throw new Error("export default 로 내보낸 컴포넌트를 찾지 못했어요");createRoot(document.getElementById("root")).render(createElement(C))}).catch(function(e){__fail(String(e&&e.message||e))})';
+      s.textContent = 'import * as __R from "react";import * as __RD from "react-dom";import {createElement} from "react";import {createRoot} from "react-dom/client";window.React=Object.assign({},__R.default||{},__R);window.ReactDOM=Object.assign({},__RD.default||{},__RD);["useState","useEffect","useRef","useMemo","useCallback","useReducer","useLayoutEffect","useContext","useId","useTransition","Fragment"].forEach(function(k){if(window.React[k]&&!(k in window))window[k]=window.React[k]});import(' + JSON.stringify(u) + ').then(function(m){var C=m.default;if(typeof C!=="function"&&!(C&&C.$$typeof))throw new Error("export default 로 내보낸 컴포넌트를 찾지 못했어요");createRoot(document.getElementById("root")).render(createElement(C))}).catch(function(e){__fail(String(e&&e.message||e))})';
       document.body.appendChild(s);
     } catch (e) { __fail(String(e && e.message || e)); }
   };
