@@ -163,6 +163,12 @@
     .pf-open button { flex: 1; height: 46px; border-radius: 13px; background: var(--soft); color: var(--sub); font-weight: 800; font-size: .9rem; }
     .pf-open button.on { background: var(--navy); color: #fff; }
     .pf-card > .f textarea { min-height: 180px; line-height: 1.6; }
+    .pf-chk { display: flex; gap: 14px; flex-wrap: wrap; }
+    .pf-card > .f textarea.pf-code { min-height: 220px; font: 500 .8rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; overflow-x: auto; tab-size: 2; }
+    .pf-pvw { border-radius: 14px; background: var(--cream); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .pf-pvl { font-size: .72rem; font-weight: 900; letter-spacing: .08em; color: var(--sub); }
+    .pf-pvb { background: #fff; border-radius: 12px; padding: 12px; min-height: 60px; }
+    .pf-pv0 { font-size: .82rem; color: var(--sub); text-align: center; padding: 18px 8px; }
 
     /* 연결 */
     .steps { display: flex; flex-direction: column; gap: 10px; }
@@ -285,6 +291,7 @@
 
   <div class="overlay" id="overlay"><div class="editor" id="editor"></div></div>
   <div class="toast" id="toast"></div>
+  <script src="jsx-frame.js"></script>
 
   <script>
     /* 비밀번호: 비밀번호 자체가 아니라 SHA-256 해시 값만 들어 있어요. 바꾸려면 Claude에게 말해 주세요. */
@@ -373,13 +380,13 @@
       const A = x => Array.isArray(x) ? x : [], str = x => String(x ?? "");
       return {
         open: !!P.open,
-        models: A(P.models).map(x => ({ name: str(x.name), best: !!x.best, why: str(x.why) })),
+        models: A(P.models).map(x => ({ name: str(x.name), best: !!x.best, showWhy: !!x.showWhy, why: str(x.why) })),
         persona: str(P.persona), personaTip: str(P.personaTip),
+        status: str(P.status), statusTip: str(P.statusTip),
         settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
         plays: A(P.plays).map(str),
-        commands: A(P.commands).map(x => ({ c: str(x.c), d: str(x.d) })),
-        jsxTitle: str(P.jsxTitle), steps: A(P.steps).map(x => ({ t: str(x.t), d: str(x.d) })), jsxTip: str(P.jsxTip),
-        comment: A(P.comment).map(str), sign: str(P.sign)
+        commands: typeof P.commands === "string" ? P.commands : "",
+                comment: A(P.comment).map(str), sign: str(P.sign)
       };
     }
 
@@ -739,16 +746,12 @@
 
     /* ---------- 플레이 안내 ---------- */
     const PL = {
-      models: { title: "추천 모델", en: "MODEL", add: "모델 추가", blank: () => ({ name: "", best: false, why: "" }),
-        row: (x, i) => `<input data-pf="models.${i}.name" value="${esc(x.name)}" placeholder="모델 이름" /><label class="pf-best"><input type="checkbox" data-pf="models.${i}.best" ${x.best ? "checked" : ""} />BEST 표시</label><textarea data-pf="models.${i}.why" placeholder="추천 이유">${esc(x.why)}</textarea>` },
+      models: { title: "추천 모델", en: "MODEL", add: "모델 추가", blank: () => ({ name: "", best: false, showWhy: false, why: "" }),
+        row: (x, i) => `<input data-pf="models.${i}.name" value="${esc(x.name)}" placeholder="모델 이름" /><div class="pf-chk"><label class="pf-best"><input type="checkbox" data-pf="models.${i}.best" ${x.best ? "checked" : ""} />BEST 표시</label><label class="pf-best"><input type="checkbox" data-pf="models.${i}.showWhy" data-pfr ${x.showWhy ? "checked" : ""} />추천 사유 보이기</label></div>${x.showWhy ? `<textarea data-pf="models.${i}.why" placeholder="추천 사유">${esc(x.why)}</textarea>` : ""}` },
       settings: { title: "추천 설정", en: "SETTING", add: "설정 추가", blank: () => ({ k: "", v: "" }),
         row: (x, i) => `<input data-pf="settings.${i}.k" value="${esc(x.k)}" placeholder="설정 항목" /><input data-pf="settings.${i}.v" value="${esc(x.v)}" placeholder="값" />` },
       plays: { title: "추천 플레이", en: "PLAY", add: "플레이 추가", blank: () => "",
-        row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` },
-      commands: { title: "명령어", en: "COMMAND", add: "명령어 추가", blank: () => ({ c: "", d: "" }),
-        row: (x, i) => `<input data-pf="commands.${i}.c" value="${esc(x.c)}" placeholder="/명령어" /><textarea data-pf="commands.${i}.d" placeholder="명령어 설명">${esc(x.d)}</textarea>` },
-      steps: { title: "단계", en: "", add: "단계 추가", blank: () => ({ t: "", d: "" }),
-        row: (x, i) => `<input data-pf="steps.${i}.t" value="${esc(x.t)}" placeholder="단계 제목" /><textarea data-pf="steps.${i}.d" placeholder="단계 설명">${esc(x.d)}</textarea>` }
+        row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` }
     };
     function pfList(key) {
       const arr = S.play[key], d = PL[key];
@@ -759,6 +762,13 @@
     }
     const pfCard = (en, title, inner) => `<div class="pf-card"><div class="pf-h"><h4>${title}</h4>${en ? `<small>${en}</small>` : ""}</div>${inner}</div>`;
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
+    const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으면 아래에 미리보기가 나와요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(S.play[k])}</textarea></label><div class="pf-pvw"><div class="pf-pvl">사이트 미리보기</div><div class="pf-pvb" data-pv="${k}"></div></div>`;
+    const pvT = {};
+    function pfPreview(k) {
+      const el = document.querySelector(`[data-pv="${k}"]`); if (!el) return;
+      if (!String(S.play[k]).trim()) { el.innerHTML = `<div class="pf-pv0">코드를 붙여 넣으면 여기에 사이트에서 보일 모습이 나와요</div>`; return; }
+      if (window.LMJSX) LMJSX.mount(el, S.play[k]);
+    }
     function renderPlay() {
       const el = $("playForm"); if (!S.play) { el.innerHTML = ""; return; }
       const P = S.play;
@@ -766,11 +776,12 @@
         pfCard("", "사이트 공개", `<div class="pf-open" id="pfOpen"><button data-open="0" class="${P.open ? "" : "on"}">공개 예정</button><button data-open="1" class="${P.open ? "on" : ""}">공개</button></div><div class="tiny">${P.open ? "아래 내용이 플레이 안내 페이지에 보여요" : "플레이 안내 페이지에 “공개 예정”만 보여요. 내용은 미리 고쳐 둘 수 있어요"}</div>`) +
         pfCard("MODEL", "추천 모델", pfList("models")) +
         pfCard("PERSONA", "추천 기입사항", pfText("persona", "기입 양식", "적은 그대로 줄바꿈까지 보여요", true) + pfText("personaTip", "TIP", "", false)) +
+        pfCard("STATUS", "상태창", pfJsx("status") + pfText("statusTip", "TIP", "비워 두면 안 보여요", false)) +
         pfCard("SETTING", "추천 설정", pfList("settings")) +
         pfCard("PLAY", "추천 플레이", pfList("plays")) +
-        pfCard("COMMAND", "명령어", pfList("commands")) +
-        pfCard("JSX", "JSX 안내", pfText("jsxTitle", "제목", "", false) + pfList("steps") + pfText("jsxTip", "TIP", "", false)) +
+        pfCard("COMMAND", "명령어", pfJsx("commands")) +
         pfCard("COMMENT", "제작자 코멘트", `<label class="f">코멘트 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea data-pf="comment">${esc(P.comment.join("\n\n"))}</textarea></label>` + pfText("sign", "서명", "", false));
+      ["status", "commands"].forEach(pfPreview);
     }
     function pfSet(path, val) {
       const k = path.split("."), P = S.play;
@@ -779,7 +790,9 @@
       else if (k.length === 2) P[k[0]][+k[1]] = val;
       else P[k[0]][+k[1]][k[2]] = val;
     }
-    $("playForm").addEventListener("input", e => { const t = e.target.closest("[data-pf]"); if (!t || S.busy) return; pfSet(t.dataset.pf, t.type === "checkbox" ? t.checked : t.value); renderStatus(); });
+    $("playForm").addEventListener("input", e => { const t = e.target.closest("[data-pf]"); if (!t || S.busy) return; pfSet(t.dataset.pf, t.type === "checkbox" ? t.checked : t.value); renderStatus();
+      if (t.hasAttribute("data-pfr")) renderPlay();
+      const k = t.dataset.pf; if (k === "status" || k === "commands") { clearTimeout(pvT[k]); pvT[k] = setTimeout(() => pfPreview(k), 700); } });
     $("playForm").addEventListener("click", async e => {
       if (S.busy) return;
       const o = e.target.closest("[data-open]"); if (o) { S.play.open = o.dataset.open === "1"; renderPlay(); return renderStatus(); }
