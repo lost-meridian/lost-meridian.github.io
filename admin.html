@@ -407,7 +407,7 @@
         status: (typeof P.status === "string" ? [P.status] : A(P.status)).map(str).filter((x, i, a) => a.length > 1 || x.trim()), statusTip: str(P.statusTip),
         settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
         plays: A(P.plays).map(str),
-        commands: (typeof P.commands === "string" ? [P.commands] : A(P.commands)).map(str).filter((x, i, a) => a.length > 1 || x.trim()),
+        commands: (typeof P.commands === "string" ? [P.commands] : A(P.commands)).map(x => typeof x === "string" ? { name: "", code: x, showDesc: false, desc: "" } : { name: str(x && x.name), code: str(x && x.code), showDesc: !!(x && x.showDesc), desc: str(x && x.desc) }).filter((x, i, a) => a.length > 1 || x.code.trim() || x.name),
         order: (o => (ORD.forEach(k => o.includes(k) || o.push(k)), o))(A(P.order).filter((k, i, a) => ORD.includes(k) && a.indexOf(k) === i)),
                 comment: A(P.comment).map(str), sign: str(P.sign)
       };
@@ -777,8 +777,8 @@
         row: (x, i) => `<textarea data-pf="plays.${i}" placeholder="플레이 방법">${esc(x)}</textarea>` },
       status: { title: "상태창", en: "STATUS", add: "상태창 JSX 추가", blank: () => "",
         row: (x, i) => pfJsx(`status.${i}`) },
-      commands: { title: "명령어", en: "COMMAND", add: "명령어 JSX 추가", blank: () => "",
-        row: (x, i) => pfJsx(`commands.${i}`) }
+      commands: { title: "명령어", en: "COMMAND", add: "명령어 추가", blank: () => ({ name: "", code: "", showDesc: false, desc: "" }),
+        row: (x, i) => `<input data-pf="commands.${i}.name" value="${esc(x.name)}" placeholder="이름 (예: /상태창)" />` + pfJsx(`commands.${i}.code`) + `<label class="pf-best"><input type="checkbox" data-pf="commands.${i}.showDesc" data-pfr ${x.showDesc ? "checked" : ""} />설명 보이기</label>${x.showDesc ? `<textarea data-pf="commands.${i}.desc" placeholder="설명">${esc(x.desc)}</textarea>` : ""}` }
     };
     function pfList(key) {
       const arr = S.play[key], d = PL[key];
@@ -791,7 +791,7 @@
     const pfText = (k, label, hint, area) => `<label class="f">${label}${hint ? ` <small>${hint}</small>` : ""}${area ? `<textarea data-pf="${k}">${esc(S.play[k])}</textarea>` : `<input data-pf="${k}" value="${esc(S.play[k])}" />`}</label>`;
     const pfJsx = k => `<label class="f">JSX 코드 <small>코드를 그대로 붙여 넣으세요 · 모습은 "사이트 미리보기"에서 확인해요</small><textarea class="pf-code" data-pf="${k}" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="export default function App() { … }">${esc(pfGet(k))}</textarea></label>`;
     const pvT = {};
-    const pfGet = k => { const p = k.split("."); return p.length === 1 ? S.play[k] : S.play[p[0]][+p[1]]; };
+    const pfGet = k => { const p = k.split("."); return p.length === 1 ? S.play[k] : p.length === 2 ? S.play[p[0]][+p[1]] : S.play[p[0]][+p[1]][p[2]]; };
     function pfPreview(k) {
       const el = document.querySelector(`[data-pv="${k}"]`); if (!el) return;
       const v = pfGet(k);
