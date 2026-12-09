@@ -204,6 +204,25 @@
     .sp.wide .sp-body { display: block; overflow: hidden; }
     .sp.wide .sp-body iframe { max-width: none; transform-origin: 0 0; }
 
+
+    /* 사이트 반영 진행 창 */
+    .dep { position: fixed; left: 50%; bottom: 84px; z-index: 96; width: min(536px, calc(100vw - 24px)); transform: translate(-50%, 14px); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+      background: #fff; color: var(--navy); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 1px 2px rgba(13,16,38,.06), 0 12px 32px -12px rgba(13,16,38,.28); }
+    .dep.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .dep-h { display: flex; align-items: center; gap: 10px; }
+    .dep-t { flex: 1; min-width: 0; font-size: .9rem; font-weight: 800; letter-spacing: -.01em; }
+    .dep-t em { font-style: normal; font-weight: 700; color: var(--sub); margin-left: 6px; font-size: .8rem; }
+    .dep-go { flex-shrink: 0; font-size: .8rem; font-weight: 800; color: var(--wine); text-decoration: none; }
+    .dep-x { flex-shrink: 0; width: 28px; height: 28px; margin: -4px -6px -4px 0; border-radius: 50%; color: var(--sub); display: flex; align-items: center; justify-content: center; }
+    .dep-x:hover { background: var(--soft); }
+    .dep-x svg { width: 14px; height: 14px; }
+    .dep-bar { height: 6px; margin-top: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .dep-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--wine); transition: width .8s ease, background-color .4s ease; }
+    .dep-s { margin-top: 7px; font-size: .72rem; font-weight: 600; color: var(--sub); }
+    .dep.done .dep-bar i { background: #3f8f5e; }
+    .dep.done .dep-s { color: #3f8f5e; }
+    .dep.late .dep-bar i { background: #c9a227; }
+
     /* 연결 */
     .steps { display: flex; flex-direction: column; gap: 10px; }
     .step { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; color: var(--ink); }
@@ -326,6 +345,7 @@
 
   <div class="overlay" id="overlay"><div class="editor" id="editor"></div></div>
   <div class="sp" id="sitePrev" hidden><div class="sp-top"><b>사이트 미리보기</b><span class="sp-w" id="spW"><button data-w="m" class="on">모바일</button><button data-w="d">PC</button></span><button class="icon" id="spX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sp-note">아직 올리지 않은 내용으로 보여 주는 미리보기예요 · 공개 여부와 관계없이 내용이 보여요</div><div class="sp-body"><iframe id="spF" title="사이트 미리보기"></iframe></div></div>
+  <div class="dep" id="dep" role="status" aria-live="polite"><div class="dep-h"><div class="dep-t" id="depT"></div><a class="dep-go hidden" id="depGo" target="_blank" rel="noopener">사이트 보기 ↗</a><button class="dep-x" id="depX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dep-bar"><i id="depBar"></i></div><div class="dep-s" id="depS"></div></div>
   <div class="toast" id="toast"></div>
   <script src="jsx-frame.js"></script>
 
@@ -1010,6 +1030,72 @@
     /* ---------- 사이트에 올리기 ---------- */
     const stamp = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; };
     const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+
+    /* ---------- 사이트 반영 확인 ----------
+       올리기(커밋)가 끝나면, 방금 올린 데이터 파일을 실제 사이트에서 4초마다 받아와
+       올린 내용과 같아질 때 "반영 완료"로 바꿔요. */
+    const DEP = { rec: {}, poll: null, tick: null, hide: null, t0: 0, open: false };
+    const _ghPutCommit = ghPut;
+    ghPut = async function (path, b64, message, retry) {
+      await _ghPutCommit(path, b64, message, retry);
+      if (/\.(json|js)$/i.test(path)) DEP.rec[path] = b64Text(b64);
+    };
+    function siteBase() {
+      const g = gh() || ghGuess();
+      if (location.hostname.endsWith(".github.io")) return location.origin + location.pathname.replace(/[^/]*$/, "");
+      return String(g.r).toLowerCase() === (String(g.o).toLowerCase() + ".github.io") ? `https://${g.r}/` : `https://${g.o}.github.io/${g.r}/`;
+    }
+    function depStop() { clearInterval(DEP.poll); clearInterval(DEP.tick); clearTimeout(DEP.hide); DEP.poll = DEP.tick = DEP.hide = null; }
+    function depClose() { DEP.open = false; $("dep").classList.remove("show"); }
+    function depPaint(state) {
+      const el = $("dep"), sec = (Date.now() - DEP.t0) / 1000;
+      el.classList.toggle("done", state === "done"); el.classList.toggle("late", state === "late");
+      $("depGo").classList.toggle("hidden", state !== "done");
+      if (state === "done") {
+        $("depT").textContent = "✨ 사이트에 반영 완료!";
+        $("depBar").style.width = "100%";
+        $("depS").textContent = "✓ 올리기 완료 · ✓ 사이트에 반영 완료";
+      } else if (state === "late") {
+        $("depT").textContent = "⏳ 조금 늦어지고 있어요";
+        $("depS").textContent = "잠시 뒤 사이트를 새로고침해 보세요 · 올린 내용은 안전하게 저장됐어요";
+      } else {
+        const left = 55 - sec;
+        $("depT").innerHTML = "사이트에 반영하는 중" + `<em>${left > 0 ? "약 " + Math.max(5, Math.ceil(left)) + "초" : "거의 다 됐어요"}</em>`;
+        $("depBar").style.width = Math.min(95, sec / 55 * 90 + 5) + "%";
+        $("depS").textContent = "✓ 올리기 완료 · ◌ 사이트에 뜨는 중";
+      }
+    }
+    function deployWatch() {
+      const files = Object.entries(DEP.rec); DEP.rec = {};
+      if (!files.length) return false;
+      depStop();
+      const base = siteBase(); DEP.t0 = Date.now(); DEP.open = true;
+      $("depGo").href = base;
+      const el = $("dep"); el.classList.remove("done", "late");
+      $("depBar").style.transition = "none"; $("depBar").style.width = "5%"; void $("depBar").offsetWidth; $("depBar").style.transition = "";
+      depPaint("run"); el.classList.add("show");
+      const want = files.map(([p, t]) => [p, t.trim()]);
+      let busy = false;
+      const check = async () => {
+        if (busy) return; busy = true;
+        try {
+          const got = await Promise.all(want.map(([p]) => fetch(base + p + "?x=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "")));
+          if (!DEP.poll) return;
+          if (got.every((t, i) => t.trim() === want[i][1])) {
+            depStop(); if (!DEP.open) return;
+            depPaint("done"); DEP.hide = setTimeout(depClose, 8000);
+          } else if (Date.now() - DEP.t0 > 240000) {
+            depStop(); if (DEP.open) depPaint("late");
+          }
+        } finally { busy = false; }
+      };
+      DEP.tick = setInterval(() => { if (DEP.open) depPaint("run"); }, 1000);
+      DEP.poll = setInterval(check, 4000);
+      check();
+      return true;
+    }
+    $("depX").onclick = depClose;
+
     $("publishBtn").onclick = async () => {
       if (!connected()) return openConn("사이트에 올리려면 먼저 GitHub을 연결해 주세요.");
       const bN = bChanges(), nN = nChanges(), pN = pChanges(); if (!bN && !nN && !pN) return;
@@ -1054,7 +1140,7 @@
           await ghPut("play.json", textB64(JSON.stringify(out, null, 1) + "\n"), "플레이 안내 수정");
           S.pBase = JSON.stringify(S.play);
         }
-        S.busy = false; renderAll(); toast("사이트에 올렸어요! 1~2분 뒤에 보여요");
+        S.busy = false; renderAll(); if (!deployWatch()) toast("사이트에 올렸어요! 1~2분 뒤에 보여요");
       } catch (err) { S.busy = false; renderAll(); toast("올리지 못했어요: " + err.message); }
     };
     addEventListener("beforeunload", e => { if (!$("appView").classList.contains("hidden") && allChanges()) { e.preventDefault(); e.returnValue = ""; } });
