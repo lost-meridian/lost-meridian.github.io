@@ -185,3 +185,7 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
  .phd{padding:100px 0 34px!important}
  .nrow span:last-child{min-width:0;font-size:14px!important}
 }
+
+/* ── 4. 하트 수정 (12/13) ── */
+/* 트레일러를 감싼 사각 틀 없애기: 제목과 영상만 남겨요 */
+.btile.vt{padding:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;border:0!important}
