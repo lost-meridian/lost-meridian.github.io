@@ -277,3 +277,8 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 .bcap em{line-height:1!important;margin-top:8px!important}
 .bcap::after{margin-top:7px!important}
 @media(max-width:560px){.bcap em{margin-top:5px!important}.bcap::after{margin-top:5px!important}}
+
+/* 9. 하트 수정 (14:29) 배너 아래 탭 이름 작게 */
+.btabs b{font-size:13.5px!important;letter-spacing:.05em!important;line-height:1.2!important}
+.btabs i{margin-top:8px!important}
+@media(max-width:560px){.btabs b{font-size:12.5px!important;letter-spacing:.04em!important}.btabs{padding-top:10px!important;padding-bottom:12px!important}}
