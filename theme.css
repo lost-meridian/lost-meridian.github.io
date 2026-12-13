@@ -331,3 +331,25 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 .csa .csa-kr{animation:lmUp .9s ease 1.5s both}
 .csa .csa-cp circle:first-child{stroke:var(--navy);stroke-opacity:.5}
 @media(prefers-reduced-motion:reduce){.csa *{animation:none!important}}
+
+/* 13. 하트 수정 (22:53) 가운데·오른쪽 정렬 어긋남 */
+/* 재생 버튼 삼각형: 마름모 정중앙에 (삼각형은 무게중심 기준으로 살짝 오른쪽) */
+.trl-pb:after{left:50%!important;top:50%!important;transform:translate(-38%,-50%)}
+/* 발테른 VS: 오른쪽 길드는 이름·숫자·설명을 오른쪽 끝에 맞춤 */
+.w.bento .bg-g .bg-r{grid-column:1;grid-row:1}
+.w.bento .bg-g b{grid-column:2;grid-row:1}
+.w.bento .bg-g .bg-t{grid-column:1/-1;grid-row:2}
+.w.bento .bg-g+.bvs+.bg-g{justify-items:end;text-align:right}
+.w.bento .bg-g+.bvs+.bg-g b{grid-column:1;grid-row:1}
+.w.bento .bg-g+.bvs+.bg-g .bg-r{grid-column:2;grid-row:1;order:0}
+.w.bento .bg-g+.bvs+.bg-g .bg-t{grid-column:1/-1;grid-row:2}
+.w.bento .bg-g b{letter-spacing:0}
+/* 카드 안쪽 여백을 소식 카드와 같게: 제목·+버튼·화살표가 같은 세로줄에 */
+.w.bento .briv{padding:16px 24px!important}
+.w.bento .bq{padding-right:24px!important}
+@media(max-width:560px){.w.bento .briv{padding:14px 18px!important}.w.bento .bq{padding-right:18px!important}}
+/* 가운데 정렬 글씨의 자간 꼬리 보정 */
+.sh .ey,.psoon .ey{margin-right:-.24em}
+.btabs b{margin-right:-.05em}
+@media(max-width:560px){.btabs b{margin-right:-.04em}}
+@media(min-width:1180px){.hd .logo .lt b{margin-right:-.08em}}
