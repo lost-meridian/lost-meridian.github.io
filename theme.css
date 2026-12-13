@@ -259,3 +259,14 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 .w.bento .bq i{position:static;grid-column:3;grid-row:1/3;width:8px;height:8px;color:var(--sub);opacity:.7}
 .w.bento .bq:hover{box-shadow:inset 0 0 0 1px var(--wine)!important}
 @media(max-width:900px){.w.bento{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"v" "n" "r" "a" "b" "c" "d"!important}}
+
+/* ── 7. 하트 수정 (12/13 03:04) ── */
+/* 배너: 이름 바로 아래 Coming soon, 그 아래에 와인 선. 이름은 한 단계 작게 */
+.bcap{gap:6px!important}
+.bcap b{font-size:clamp(38px,6vw,84px)!important;padding:0!important}
+.bcap b::after{display:none!important}
+.bcap::after{content:"";align-self:flex-end;width:clamp(70px,9vw,170px);height:5px;margin-top:6px;background:var(--wine);transform:skewX(-24deg)}
+.cap-l .bcap::after{align-self:flex-start}
+@media(max-width:560px){.bcap{gap:4px!important}.bcap::after{height:4px;margin-top:4px;width:80px}}
+/* 배너 위쪽 흰 꺽쇠 없애기 */
+.bnr .vp::before,.bnr .vp::after{display:none!important}
