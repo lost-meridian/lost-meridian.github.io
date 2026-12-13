@@ -282,3 +282,24 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 .btabs b{font-size:13.5px!important;letter-spacing:.05em!important;line-height:1.2!important}
 .btabs i{margin-top:8px!important}
 @media(max-width:560px){.btabs b{font-size:12.5px!important;letter-spacing:.04em!important}.btabs{padding-top:10px!important;padding-bottom:12px!important}}
+
+/* 10. 소식 글 "세계관 COMING SOON" 카드 + 소식 팝업 (14:30) */
+.mb:has(.art){box-shadow:inset 0 4px 0 var(--wine)}
+.art h1{font-family:var(--hud)!important;font-style:italic;letter-spacing:0!important}
+.art .mm{font-family:var(--hud);letter-spacing:.04em}
+.art .bd .csa,.csa{border-radius:0!important;background:linear-gradient(#0d102608 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#0d102608 1px,transparent 1px) 0 0/32px 100%,linear-gradient(180deg,#fff 0%,#f3f4f8 100%)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%);box-shadow:inset 0 4px 0 var(--navy)}
+.csa::before{content:"";position:absolute;left:0;top:0;width:96px;height:4px;background:var(--wine);transform:skewX(-24deg);transform-origin:0 0;z-index:1}
+.csa-bg g{stroke:var(--navy);stroke-opacity:.07}
+.csa-cp circle:first-child{stroke:var(--navy);stroke-opacity:.5}
+.csa-ey{font-weight:700!important;font-size:12px!important;letter-spacing:.5em!important;padding-left:.5em!important;color:var(--wine)!important;gap:16px!important}
+.csa-ey::before,.csa-ey::after{width:38px!important;height:3px!important;background:var(--wine)!important;opacity:.85;transform:skewX(-24deg)}
+.csa-t{display:flex;flex-direction:column;align-items:center;font-family:var(--hud)!important;font-style:normal!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.06em!important;font-size:46px!important;line-height:1!important;color:var(--navy)!important;margin-right:-.06em}
+.csa-t::after{content:"";width:84px;height:5px;margin-top:16px;background:var(--wine);transform:skewX(-24deg)}
+.csa-kr{font-family:"Pretendard Variable",Pretendard,sans-serif!important;font-size:14px!important;font-weight:500;color:#4d5168!important;letter-spacing:-.01em!important;margin-top:20px!important}
+@media(max-width:560px){
+ .csa-t{font-size:31px!important}
+ .csa-t::after{width:64px;height:4px;margin-top:12px}
+ .csa-ey{font-size:11px!important;letter-spacing:.4em!important;padding-left:.4em!important}
+ .csa-ey::before,.csa-ey::after{width:28px!important}
+ .csa-kr{font-size:13px!important;margin-top:18px!important}
+}
