@@ -208,7 +208,7 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
  #w-cities .tvA{box-shadow:inset 1px 0 0 #0d102612,inset -1px 0 0 #0d102612,inset 0 -1px 0 #0d102612!important}
 }
 /* 휴대폰: 페이지 머리말 뒤 큰 글씨(HOW TO PLAY 등)가 화면 폭 안에 들어오게 */
-@media(max-width:560px){.phd .ey{font-size:10.5vw!important;letter-spacing:0!important;left:0!important;right:0!important;text-align:center;overflow:hidden}}
+@media(max-width:560px){.phd .ey{font-size:9vw!important;letter-spacing:0!important;left:0!important;right:0!important;text-align:center;overflow:hidden}}
 
 /* ── 5. 하트 선택 (12/13): 배너 이름 시안 5 · 포스터 ── */
 /* 배너마다 글씨 위치를 고를 수 있어요: banners.json의 side가 left면 왼쪽, 그 밖에는 오른쪽 */
