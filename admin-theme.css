@@ -1,0 +1,95 @@
+/* LOST MERIDIAN 관리자 페이지 테마 (사이트 시안 2-1에 맞춘 모습)
+   admin.html 기본 스타일 위에 덮어쓰는 층이에요. 기능과 구조는 그대로 두고 모양만 바꿔요.
+   이 파일만 빼면 예전 모습으로 돌아가요. */
+
+:root {
+  --hud: 'Chakra Petch', 'Pretendard Variable', Pretendard, sans-serif;
+  --sans: 'Pretendard Variable', Pretendard, "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --deep: #080a1c;
+  --bg2: #f3f3f6;
+  --cream: #f3f3f6;
+}
+html, body { overflow-x: clip; }
+body { background: var(--bg2); }
+
+/* 잠금 화면: 사이트 머리말처럼 어두운 바탕 + 은은한 빛 */
+.lock {
+  background:
+    radial-gradient(60% 50% at 50% 0%, #9D364533, transparent 70%),
+    repeating-linear-gradient(115deg, #ffffff07 0 1px, transparent 1px 22px),
+    var(--deep);
+}
+.lock-card {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  box-shadow: inset 0 3px 0 var(--wine);
+}
+.lock-card small { font-family: var(--hud); font-weight: 700; letter-spacing: .24em; }
+.lock-card h1 { font-size: 1.4rem; letter-spacing: -.02em; }
+.lock-card input { border-radius: 0; background: var(--bg2); border-color: transparent; border-bottom: 2px solid var(--line); }
+.lock-card input:focus { border-color: transparent; border-bottom-color: var(--wine); }
+
+/* 상단 바: 흰 유리 + 와인 밑줄 */
+header.top { background: rgba(255,255,255,.94); box-shadow: 0 1px 0 var(--line), 0 3px 0 -1px var(--wine); }
+.top-inner h1 small { font-family: var(--hud); font-weight: 700; letter-spacing: .22em; }
+.top-inner h1 b { letter-spacing: -.02em; }
+.link-btn { border-radius: 0; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding: 7px 14px; }
+.link-btn:hover { background: var(--navy); color: #fff; }
+
+/* 버튼: 비스듬한 판 */
+.btn { border-radius: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding: 10px 22px; letter-spacing: -.01em; }
+.btn-sm { padding: 7px 16px; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.btn-ghost { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-ghost:hover { background: var(--navy); color: #fff; }
+.ed-foot .btn, .bottom-inner .btn { border-radius: 0; }
+.pf-prev, .pf-add, .go-link { border-radius: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.pf-add:hover { background: var(--navy); color: #fff; }
+.dlg-btns button { border-radius: 0; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+
+/* 알림 띠 */
+.notice-bar { border-radius: 0; box-shadow: inset 4px 0 0 var(--wine); }
+
+/* 탭: 가운데 정렬 바 + 남색 비스듬한 칩 */
+.tabs { border-radius: 0; padding: 5px; box-shadow: 0 1px 0 var(--line); }
+.tab { border-radius: 0; position: relative; }
+.tab.active { background: var(--navy); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.tab.active::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 2px; background: var(--wine); }
+
+/* 섹션 제목: 사이트처럼 와인 선을 단 제목 */
+.section-head h2 { font-size: 1.2rem; letter-spacing: -.03em; display: flex; align-items: center; gap: 10px; }
+.section-head h2::before { content: ""; width: 4px; height: 1.05em; background: var(--wine); transform: skewX(-14deg); }
+.hint { margin-top: 2px; }
+
+/* 목록 카드: 각진 카드 + 위쪽 와인 선 */
+.item, .empty, .pf-card { border-radius: 0; box-shadow: inset 0 3px 0 var(--wine), 0 1px 3px rgba(13,16,38,.05); }
+.item { transition: transform .15s, box-shadow .15s; }
+.item:hover { transform: translateY(-1px); box-shadow: inset 0 3px 0 var(--wine), 0 8px 20px -10px rgba(13,16,38,.25); }
+.thumb { border-radius: 0; }
+.num { border-radius: 0; background: var(--navy); color: #fff; font-family: var(--hud); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); width: 30px; }
+.tag { border-radius: 0; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); padding: 3px 11px; }
+.badge { border-radius: 0; }
+
+/* 편집 창 */
+.editor { border-radius: 0; box-shadow: inset 0 3px 0 var(--wine); }
+.ed-top { box-shadow: 0 1px 0 var(--line); }
+.ed-top h3 { font-size: 1.08rem; letter-spacing: -.02em; }
+.f input, .f textarea, .f select, .url-row input, .pf-row input, .pf-row textarea, .pf-card > .f input, .pf-card > .f textarea { border-radius: 0; }
+.chips button, .pf-open button, .pf-soon button, .sp-w button { border-radius: 0; }
+.chips button.on, .pf-open button.on, .pf-soon button.on, .sp-w button.on { clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.sp-w { border-radius: 0; }
+.note, .img-box, details.more, .pf-row, .pf-pvw, .pf-pvb, .conn { border-radius: 0; }
+.pv, .nth { border-radius: 0; }
+.pv-l, .pf-pvl, .pf-h small { font-family: var(--hud); font-weight: 700; }
+.pf-card.fold .pf-h { border-radius: 0; }
+.pf-row .pf-n, .step b { border-radius: 0; font-family: var(--hud); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.pf-sb { border-radius: 0; }
+
+/* 사이트 미리보기·진행 창·확인창 */
+.sp-top { box-shadow: 0 1px 0 var(--line), 0 3px 0 -1px var(--wine); }
+.dep, .dlg { border-radius: 0; box-shadow: inset 0 3px 0 var(--wine), 0 12px 32px -12px rgba(13,16,38,.3); }
+.dep-bar, .dep-bar i { border-radius: 0; }
+.toast { border-radius: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding: 11px 24px; }
+
+/* 하단 바 */
+.bottom { box-shadow: 0 -1px 0 var(--line); }
+.bottom-inner .status b { font-family: var(--hud); }
