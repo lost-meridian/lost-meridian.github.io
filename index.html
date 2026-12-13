@@ -1000,7 +1000,7 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261213d">
+<link rel="stylesheet" href="theme.css?v=20261213e">
 <!-- ===== 이미지·캐릭터 설정: 아래 LM_CONFIG 안의 img / imgs 칸에 이미지 주소를 넣고, 글자를 바꾸면 됩니다 ===== -->
 <script>window.LM_CONFIG={
  "guilds": [
@@ -1284,4 +1284,10 @@ addEventListener('popstate',function(){try{if(!md.hidden){md.hidden=true;documen
 var h0='';try{h0=decodeURIComponent(location.hash.slice(1))}catch(e){}route(h0);
 /* ===== creator mode ===== */
 })();
+</script>
+<script>/* 페이지 머리말 뒤 큰 영어 글씨를 화면 폭에 맞추기: 넘치면 폭의 92%까지만 줄이고, 원래 크기보다 키우지는 않아요 */
+(function(){function fit(){var L=document.querySelectorAll('.view.on .phd .ey');for(var i=0;i<L.length;i++){var e=L[i],st=e.style;st.removeProperty('font-size');var cs=parseFloat(getComputedStyle(e).fontSize),box=e.getBoundingClientRect().width;if(!cs||!box)continue;st.setProperty('right','auto','important');st.setProperty('width','max-content','important');var w=e.getBoundingClientRect().width;st.removeProperty('right');st.removeProperty('width');var t=box*.92;if(w>t)st.setProperty('font-size',(cs*t/w).toFixed(2)+'px','important')}}
+function later(){setTimeout(fit,30)}
+addEventListener('resize',later);addEventListener('orientationchange',later);addEventListener('hashchange',later);addEventListener('load',fit);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);later()})();
 </script></body></html>
