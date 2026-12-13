@@ -303,3 +303,6 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
  .csa-ey::before,.csa-ey::after{width:28px!important}
  .csa-kr{font-size:13px!important;margin-top:18px!important}
 }
+
+/* 11. 하트 수정 (14:35) 줄바꿈 */
+.csa-kr{max-width:none!important;line-height:1.7!important}
