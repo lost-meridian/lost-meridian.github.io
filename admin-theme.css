@@ -93,3 +93,12 @@ header.top { background: rgba(255,255,255,.94); box-shadow: 0 1px 0 var(--line),
 /* 하단 바 */
 .bottom { box-shadow: 0 -1px 0 var(--line); }
 .bottom-inner .status b { font-family: var(--hud); }
+
+/* 배너 미리보기: 사이트와 같은 포스터 글씨 (이름 위, 설명 아래, 고른 쪽에 붙어요) */
+.pv .cap { top: 0; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 4px; padding: 14px 18px 12px; text-align: right; background: linear-gradient(270deg, #080a1cd9, #080a1c00 55%), linear-gradient(0deg, #080a1c99, #080a1c00 50%); }
+.pv .cap.cap-l { align-items: flex-start; text-align: left; background: linear-gradient(90deg, #080a1cd9, #080a1c00 55%), linear-gradient(0deg, #080a1c99, #080a1c00 50%); }
+.pv .cap b { position: relative; font-family: var(--hud); font-weight: 700; font-size: 1.5rem; line-height: .95; padding-bottom: 6px; }
+.pv .cap b::after { content: ""; position: absolute; right: 0; bottom: 0; width: 60%; height: 3px; background: var(--wine); transform: skewX(-24deg); }
+.pv .cap.cap-l b::after { right: auto; left: 0; }
+.pv .cap span { font-family: var(--hud); font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
+.pv.mo .cap b { font-size: 1.15rem; }

@@ -272,7 +272,7 @@
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" />
-  <link rel="stylesheet" href="admin-theme.css" />
+  <link rel="stylesheet" href="admin-theme.css?v=20261213c" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -358,7 +358,7 @@
     const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new";
     const CATS = ["공지", "업데이트", "이벤트", "점검", "제작 노트"];
     const TAG = { "공지": "t0", "업데이트": "t1", "이벤트": "t2", "점검": "t3", "제작 노트": "t4" };
-    const FIELDS = ["img", "nick", "name", "link", "pos", "posM"];
+    const FIELDS = ["img", "nick", "name", "link", "pos", "posM", "side"];
     const LINKS = [["#home", "홈"], ["#news", "소식"], ["#world", "세계관"], ["#world/story", "세계관 · 스토리"], ["#world/cities", "세계관 · 시작 도시"], ["#world/field", "세계관 · 필드"], ["#guild", "길드"], ["#adventurers", "모험가"], ["#guide", "게임 가이드"], ["#guide/raid", "게임 가이드 · 레이드"], ["#guide/gear", "게임 가이드 · 장비·보석"], ["#guide/tower", "게임 가이드 · 첨탑"], ["#guide/pvp", "게임 가이드 · PvP"], ["#guide/server", "게임 가이드 · 서버"], ["#guide/trade", "게임 가이드 · 거래·귀속"], ["#guide/wardrobe", "게임 가이드 · 외형"], ["#play", "플레이 안내"]];
 
     /* ---------- 도구 ---------- */
@@ -552,7 +552,7 @@
     /* 배너 편집 */
     function openBanner(i) {
       const isNew = i < 0;
-      const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home", pos: "", posM: "" } : clone(S.banners[i]);
+      const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home", pos: "", posM: "", side: "right" } : clone(S.banners[i]);
       let file = S.files[E._id] || null, prev = S.prev[E._id] || "";
       const none = !E.link, known = none || LINKS.some(x => x[0] === E.link);
       openEditor(isNew ? "새 배너" : "배너 수정", `
@@ -571,6 +571,7 @@
         </div>
         <div class="row"><label class="f">닉네임<input type="text" id="b_nick" value="${esc(E.nick)}" /></label>
         <label class="f">이름 (선택)<input type="text" id="b_name" value="${esc(E.name)}" placeholder="비우면 닉네임만 보여요" /></label></div>
+        <div class="f">글씨 위치 <small>인물을 가리지 않는 쪽으로 골라 주세요</small><div class="chips" id="bSide"><button type="button" data-side="left" class="${E.side === "left" ? "on" : ""}">왼쪽</button><button type="button" data-side="right" class="${E.side !== "left" ? "on" : ""}">오른쪽</button></div></div>
         <div class="f">누르면 이동할 곳
           <select id="b_linkSel"><option value="__none"${none ? " selected" : ""}>이동 없음</option>${LINKS.map(([v, t]) => `<option value="${v}"${E.link === v ? " selected" : ""}>${t}</option>`).join("")}<option value=""${known ? "" : " selected"}>직접 입력</option></select>
           <input type="text" id="b_link" class="${known ? "hidden" : ""}" value="${esc(E.link)}" placeholder="#news/0 또는 https://" />
@@ -580,7 +581,7 @@
       const draw = () => {
         const s = prev || E.img, t = $("b_nick").value.trim() || "닉네임 없음";
         const nm = $("b_name").value.trim();
-        [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" draggable="false" style="object-position:${cssPos(E[k] || (k === "posM" ? E.pos : ""))}" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap"><b>${esc(t)}</b>${nm ? `<span>${esc(nm)}</span>` : ""}</div>`);
+        [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" draggable="false" style="object-position:${cssPos(E[k] || (k === "posM" ? E.pos : ""))}" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap ${E.side === "left" ? "cap-l" : "cap-r"}"><b>${esc(t)}</b>${nm ? `<span>${esc(nm)}</span>` : ""}</div>`);
         document.querySelectorAll(".pv-reset").forEach(b => b.classList.toggle("hidden", !s));
         $("bImgBox").querySelector(".pv-hint").classList.toggle("hidden", !s);
         $("bNoImg").classList.toggle("hidden", !s);
@@ -608,6 +609,7 @@
       });
       document.querySelectorAll(".pv-reset").forEach(b => b.onclick = () => { E[b.dataset.reset] = b.dataset.reset === "posM" ? "50 50" : ""; draw(); });
       $("b_nick").addEventListener("input", draw); $("b_name").addEventListener("input", draw);
+      document.querySelectorAll("#bSide button").forEach(b => b.onclick = () => { E.side = b.dataset.side; document.querySelectorAll("#bSide button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
       $("b_linkSel").onchange = () => { const v = $("b_linkSel").value; $("b_link").classList.toggle("hidden", !!v); if (v === "__none") $("b_link").value = ""; else if (v) $("b_link").value = v; else { $("b_link").value = ""; $("b_link").focus(); } };
       const handle = async f0 => {
         // 휴대폰이 형식 정보를 비워서 넘기는 경우가 있어 파일 앞부분을 직접 보고 판별해요

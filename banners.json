@@ -5,7 +5,8 @@
   "name": "Coming soon…….",
   "link": "",
   "pos": "50 31",
-  "posM": "50 45"
+  "posM": "50 45",
+  "side": "left"
  },
  {
   "img": "images/banners/20261211-150509-2.png",
@@ -13,6 +14,7 @@
   "name": "Coming soon…….",
   "link": "",
   "pos": "50 23",
-  "posM": "50 23"
+  "posM": "50 23",
+  "side": "right"
  }
 ]

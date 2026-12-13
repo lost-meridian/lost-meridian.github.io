@@ -208,4 +208,53 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
  #w-cities .tvA{box-shadow:inset 1px 0 0 #0d102612,inset -1px 0 0 #0d102612,inset 0 -1px 0 #0d102612!important}
 }
 /* 휴대폰: 페이지 머리말 뒤 큰 글씨(HOW TO PLAY 등)가 화면 폭 안에 들어오게 */
-@media(max-width:560px){.phd .ey{font-size:11.5vw!important;letter-spacing:0!important}}
+@media(max-width:560px){.phd .ey{font-size:10.5vw!important;letter-spacing:0!important;left:0!important;right:0!important;text-align:center;overflow:hidden}}
+
+/* ── 5. 하트 선택 (12/13): 배너 이름 시안 5 · 포스터 ── */
+/* 배너마다 글씨 위치를 고를 수 있어요: banners.json의 side가 left면 왼쪽, 그 밖에는 오른쪽 */
+.sld.cap-r::after,.sld.cap-l::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,#080a1cd9,#080a1c00 50%),linear-gradient(0deg,#080a1c99,#080a1c00 45%)}
+.sld.cap-l::after{background:linear-gradient(90deg,#080a1cd9,#080a1c00 50%),linear-gradient(0deg,#080a1c99,#080a1c00 45%)}
+.bcap{z-index:1;top:auto!important;left:auto!important;right:max(70px,calc((100vw - 1184px)/2 + 40px))!important;bottom:40px!important;padding:0!important;background:none!important;clip-path:none!important;box-shadow:none!important;max-width:min(640px,80vw)!important;flex-direction:column!important;align-items:flex-end!important;gap:10px!important;text-align:right;color:#fff!important}
+.cap-l .bcap{right:auto!important;left:max(28px,calc((100vw - 1184px)/2))!important;align-items:flex-start!important;text-align:left}
+.bcap b{position:relative;font-size:clamp(44px,7vw,100px)!important;font-style:normal!important;font-weight:700!important;line-height:.9!important;letter-spacing:.02em!important;color:#fff!important;padding:0 0 14px!important;background:none!important;clip-path:none!important}
+.bcap b::after{content:"";position:absolute;right:0;bottom:0;width:60%;height:6px;background:var(--wine);transform:skewX(-24deg)}
+.cap-l .bcap b::after{right:auto;left:0}
+.bcap em{order:0!important;font-family:var(--hud)!important;font-style:normal!important;font-weight:600;font-size:clamp(11px,1.1vw,14px)!important;letter-spacing:.42em!important;text-transform:uppercase;color:#ffffffcc!important;margin-right:-.42em}
+.cap-l .bcap em{margin-right:0}
+.btabs{justify-content:center}
+.btabs button::before{display:none!important}
+.btabs button{flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;text-align:center}
+.btabs i{order:3;flex:none!important;width:100%;margin:10px 0 0!important;height:2px!important}
+.btabs small{display:none!important}
+.btabs b{font-family:var(--hud)!important;font-size:15px!important;font-weight:700!important;letter-spacing:.06em!important;max-width:100%}
+@media(max-width:560px){
+ .bcap{right:34px!important;bottom:18px!important;gap:6px!important;max-width:calc(100vw - 60px)!important}
+ .cap-l .bcap{right:auto!important;left:16px!important}
+ .bcap b{padding-bottom:9px!important}
+ .bcap b::after{height:4px}
+ .bcap em{letter-spacing:.2em!important;margin-right:-.2em}
+}
+
+/* ── 6. 하트 선택 (12/13): 홈 바로가기 A-1 · 슬림 목록, 흰 바탕 + 와인 번호 ── */
+.w.bento .briv{padding:14px 16px!important;gap:10px;background:#fff!important;color:var(--navy)!important;box-shadow:inset 0 3px 0 var(--wine),inset 0 0 0 1px #0d102612!important;justify-content:center}
+.w.bento .briv .bh small{color:var(--wine)!important}
+.w.bento .briv p{display:none}
+.w.bento .bg2{margin:0;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.w.bento .bg-g{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;gap:0 8px}
+.w.bento .bg-g+.bvs+.bg-g{grid-template-columns:1fr auto}
+.w.bento .bg-g+.bvs+.bg-g .bg-r{order:2}
+.w.bento .bg-r{font-size:22px!important;color:var(--wine)!important}
+.w.bento .bg-r small{display:none}
+.w.bento .bg-g b{margin:0;font-size:16px;color:var(--navy)}
+.w.bento .bg-e{display:none}
+.w.bento .bg-t{grid-column:1/-1;margin:2px 0 0;font-size:11px;font-weight:600;color:var(--sub)!important}
+.w.bento .bvs{font-size:13px!important;padding:4px 10px;background:var(--navy);color:#fff!important;transform:none;box-shadow:none;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.w.bento .bq{min-height:0!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 16px 10px 10px!important;background:#fff!important;color:var(--navy)!important;box-shadow:inset 0 0 0 1px #0d102612!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)!important;transform:none}
+.w.bento .bq small{order:0;margin:0;grid-row:1/3;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:0!important;background:#f3f3f6;opacity:1!important}
+.w.bento .bq small::before{font:italic 700 15px var(--hud);letter-spacing:0;color:var(--wine);content:"01"}
+.w.bento .bq.q2 small::before{content:"02"}.w.bento .bq.q3 small::before{content:"03"}.w.bento .bq.q4 small::before{content:"04"}
+.w.bento .bq b{align-self:end;margin:0!important;font-family:inherit;font-style:normal;font-size:15.5px!important;font-weight:800;color:var(--navy)}
+.w.bento .bq span{align-self:start;font-size:11.5px;color:var(--sub)!important;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w.bento .bq i{position:static;grid-column:3;grid-row:1/3;width:8px;height:8px;color:var(--sub);opacity:.7}
+.w.bento .bq:hover{box-shadow:inset 0 0 0 1px var(--wine)!important}
+@media(max-width:900px){.w.bento{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"v" "n" "r" "a" "b" "c" "d"!important}}
