@@ -270,3 +270,10 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 @media(max-width:560px){.bcap{gap:4px!important}.bcap::after{height:4px;margin-top:4px;width:80px}}
 /* 배너 위쪽 흰 꺽쇠 없애기 */
 .bnr .vp::before,.bnr .vp::after{display:none!important}
+
+/* 8. 하트 수정 (12:46) 이름·문구·빨간선 간격 좁힘 */
+.bcap{gap:0!important}
+.bcap b{line-height:.82!important;margin:0!important}
+.bcap em{line-height:1!important;margin-top:8px!important}
+.bcap::after{margin-top:7px!important}
+@media(max-width:560px){.bcap em{margin-top:5px!important}.bcap::after{margin-top:5px!important}}
