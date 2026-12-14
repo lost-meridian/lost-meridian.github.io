@@ -353,3 +353,8 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 .btabs b{margin-right:-.05em}
 @media(max-width:560px){.btabs b{margin-right:-.04em}}
 @media(min-width:1180px){.hd .logo .lt b{margin-right:-.08em}}
+
+/* 14. 내용이 짧은 페이지에서도 푸터를 화면 맨 아래에 붙임 */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto;width:100%}
+body>.ft{flex-shrink:0;width:100%}
