@@ -358,3 +358,6 @@ h1,.phd h1{font-style:italic;letter-spacing:-.02em!important}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto;width:100%}
 body>.ft{flex-shrink:0;width:100%}
+
+/* 15. 플레이 안내 상태창·명령어 미리보기 모서리 잘림 해제 (창 모양은 코드가 직접 그림) */
+.pjsx iframe{border-radius:0!important}
