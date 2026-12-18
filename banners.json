@@ -1,14 +1,5 @@
 [
  {
-  "img": "images/banners/20261204-204212-1.png",
-  "nick": "아르겐트",
-  "name": "Coming soon…….",
-  "link": "",
-  "pos": "50 31",
-  "posM": "50 45",
-  "side": "left"
- },
- {
   "img": "images/banners/20261211-150509-2.png",
   "nick": "NOIR",
   "name": "Coming soon…….",
@@ -16,5 +7,14 @@
   "pos": "50 23",
   "posM": "50 23",
   "side": "right"
+ },
+ {
+  "img": "images/banners/20261204-204212-1.png",
+  "nick": "아르겐트",
+  "name": "Coming soon…….",
+  "link": "",
+  "pos": "50 31",
+  "posM": "50 45",
+  "side": "left"
  }
 ]
