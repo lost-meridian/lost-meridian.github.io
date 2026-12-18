@@ -1015,7 +1015,28 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261218a">
+<link rel="stylesheet" href="theme.css?v=20261218a"><style>
+/* OST: 동그란 음표 버튼이 캡슐로 늘어나는 플레이어 */
+.ostw{position:fixed;right:16px;bottom:20px;z-index:60;display:flex;align-items:center;padding:0;background:transparent;border-radius:999px;font-family:Pretendard,sans-serif;transition:background .25s,box-shadow .25s}
+.ost-open .ostw{background:#fff;box-shadow:0 8px 22px -8px #0d102655,inset 0 0 0 1px #0d102614}
+.ost-p{overflow:hidden;width:0;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.ost-open .ost-p{width:300px}
+.ost-pi{width:300px;height:44px;display:flex;align-items:center;gap:10px;padding:0 8px 0 6px}
+.ost-pb{flex:none;width:32px;height:32px;border:0;border-radius:50%;cursor:pointer;background:#0d10260f;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.ico-play{width:0;height:0;border-left:9px solid currentColor;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;margin-left:2px}
+.ico-pause{width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.ost-on .ico-play{display:none}body:not(.ost-on) .ico-pause{display:none}
+.ost-t{flex:none;line-height:1.2;white-space:nowrap}.ost-t b{display:block;font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:-.02em}.ost-t small{display:block;font-size:10px;font-weight:600;color:#8a8ea3;letter-spacing:.02em}
+.ost-vol{flex:1;min-width:64px;-webkit-appearance:none;appearance:none;height:4px;margin:0;outline:none;cursor:pointer;background:linear-gradient(var(--wine),var(--wine)) 0/var(--v,50%) 100% no-repeat,#0d102618}
+.ost-vol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--navy)}
+.ost-vol::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--navy);border:0}
+.ost-tab{flex:none;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -8px #0d102677;transition:background .25s}
+.ost-open .ost-tab{box-shadow:none}
+.ost-on .ost-tab{background:var(--wine)}
+.ost-tab svg{width:20px;height:20px}
+@media(max-width:560px){.ostw{right:12px;bottom:14px}.ost-open .ost-p,.ost-pi{width:262px}.ost-t small{font-size:9.5px}}
+@media(prefers-reduced-motion:reduce){.ost-p{transition:none}}
+</style>
 <!-- ===== 이미지·캐릭터 설정: 아래 LM_CONFIG 안의 img / imgs 칸에 이미지 주소를 넣고, 글자를 바꾸면 됩니다 ===== -->
 <script>window.LM_CONFIG={
  "guilds": [
@@ -1288,4 +1309,12 @@ var h0='';try{h0=decodeURIComponent(location.hash.slice(1))}catch(e){}route(h0);
 function later(){setTimeout(fit,30)}
 addEventListener('resize',later);addEventListener('orientationchange',later);addEventListener('hashchange',later);addEventListener('load',fit);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);later()})();
-</script></body></html>
+</script><div class="ostw" id="ostw"><div class="ost-p"><div class="ost-pi"><button class="ost-pb" data-ost aria-label="재생"><span class="ico-play"></span><span class="ico-pause"></span></button><div class="ost-t"><b>메리디언의 밤</b><small>노래 제작 LIMMINGS__</small></div><input class="ost-vol" type="range" id="ostvol" min="0" max="100" value="50" aria-label="음량"></div></div><button class="ost-tab" id="osttab" aria-label="음악 열고 닫기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 17.5V5.2l11-2.2v12.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><ellipse cx="6" cy="17.6" rx="3.2" ry="2.6"/><ellipse cx="17" cy="15.4" rx="3.2" ry="2.6"/></svg></button></div><audio id="ost" src="audio/meridian-night.mp3" preload="none" loop></audio><script>(function(){var a=document.getElementById('ost'),b=document.body,vol=document.getElementById('ostvol');
+function paint(){vol.style.setProperty('--v',vol.value+'%')}
+var v=50;try{var sv=localStorage.getItem('lm-ost-vol');if(sv!==null)v=+sv}catch(e){}
+vol.value=v;a.volume=v/100;paint();
+document.getElementById('osttab').onclick=function(){b.classList.toggle('ost-open')};
+document.querySelectorAll('[data-ost]').forEach(function(x){x.onclick=function(){if(a.paused)a.play();else a.pause()}});
+a.addEventListener('play',function(){b.classList.add('ost-on')});a.addEventListener('pause',function(){b.classList.remove('ost-on')});
+vol.addEventListener('input',function(){a.volume=vol.value/100;paint();try{localStorage.setItem('lm-ost-vol',vol.value)}catch(e){}});
+})();</script></body></html>
