@@ -375,3 +375,9 @@ body>.ft{flex-shrink:0;width:100%}
  #w-cities .tvA.bel{order:4;margin-top:0}
  #w-cities .city:nth-child(3){order:5}
 }
+
+/* 18. 레이드: 업데이트 예정 카드는 옅은 와인빛 바탕과 점선 테두리로 구분 */
+.raid.soon{background:#FBF0F2!important;color:var(--navy);outline:1.5px dashed #9D364599;outline-offset:-7px}
+.raid.soon .hd2 span{background:#fff}
+.raid.soon .hd2 span.up{background:var(--wine);color:#fff}
+.raid.soon>p{color:#6b5560}
