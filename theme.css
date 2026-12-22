@@ -382,3 +382,10 @@ body>.ft{flex-shrink:0;width:100%}
 .raid.soon .hd2 span.lv{background:var(--wine)!important;color:#fff!important}
 .raid.soon .hd2 span.up{background:var(--wine);color:#fff}
 .raid.soon>p{color:#6b5560}
+
+/* 19. 길드 '다음 목표' 칸: 와인 그라데이션으로 눈에 띄게 */
+.tm{background:linear-gradient(120deg,#9D3645 0%,#B8475A 55%,#D9707F 100%)!important;color:#fff!important;box-shadow:0 14px 30px -16px #9D3645cc;position:relative;overflow:hidden}
+.tm::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;border:1.5px solid #ffffff2e;box-shadow:0 0 0 26px #ffffff0f;pointer-events:none}
+.tm small{color:#F7E7B2!important}
+.tm b{color:#fff!important}
+.tm p{color:#fbe9ec!important;position:relative}
