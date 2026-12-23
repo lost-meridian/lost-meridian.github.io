@@ -392,3 +392,6 @@ body>.ft{flex-shrink:0;width:100%}
 .tm small{color:#F7E7B2!important}
 .tm b{color:#fff!important}
 .tm p{color:#fbe9ec!important;position:relative}
+
+/* 20. 딜러 직업 6개: 넓은 화면에서 3칸씩 두 줄 */
+@media(min-width:1101px){.clsg.c6{grid-template-columns:repeat(3,minmax(0,1fr))}}
