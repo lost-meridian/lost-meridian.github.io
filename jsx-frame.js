@@ -46,7 +46,28 @@
     } catch (e) { __fail(String(e && e.message || e)); }
   };
 
-  function page(code, id, compiled) {
+  /* 명령어 미리보기: 화면 바깥 상자의 밝은 배경만 투명하게 (어두운 화면은 그대로) */
+  var CLEAR = function () {
+    function lum(t) { var n = t.match(/[\d.]+/g); if (!n || n.length < 3) return -1; if (n.length > 3 && +n[3] === 0) return 2; return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) / 255; }
+    function light(cs) {
+      var ok = true, any = false;
+      var bc = cs.backgroundColor; if (bc && bc !== 'transparent') { var l = lum(bc); if (l < 2) { any = true; if (l < 0.75) ok = false; } }
+      var bi = cs.backgroundImage; if (bi && bi !== 'none') { if (!/gradient/.test(bi)) return false; var cols = bi.match(/rgba?\([^)]*\)/g) || []; cols.forEach(function (c) { var l = lum(c); if (l < 2) { any = true; if (l < 0.75) ok = false; } }); }
+      return any && ok;
+    }
+    var done = false;
+    function run() {
+      if (done) return; var r = document.getElementById('root'); if (!r) return;
+      var el = r.firstElementChild; while (el && el.tagName === 'STYLE') el = el.nextElementSibling;
+      if (!el) return; var cs = getComputedStyle(el);
+      if (light(cs)) { el.style.setProperty('background', 'transparent', 'important'); }
+      done = true;
+    }
+    var t = setInterval(function () { run(); if (done) clearInterval(t); }, 60);
+    setTimeout(function () { clearInterval(t); }, 8000);
+  };
+
+  function page(code, id, compiled, clear) {
     var map = { imports: { 'react': REACT, 'react/': REACT + '/', 'react-dom': DOM, 'react-dom/': DOM + '/' } };
     var js = JSON.stringify(code).replace(/</g, '\\u003c');
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -54,7 +75,7 @@
       '<script src="' + TW + '"><\/script>' + (compiled ? '' : '<script src="' + BABEL + '"><\/script>') +
       '<style>html,body{margin:0;background:transparent}body{font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;color:#1d2033;-webkit-text-size-adjust:100%}' +
       '.lm-e{margin:0;padding:14px 16px;border-radius:12px;background:#fbe9ec;color:#9D3645;font:600 13px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}</style>' +
-      '</head><body><div id="root"></div><script>var ID=' + JSON.stringify(id) + ',COMPILED=' + (compiled ? 'true' : 'false') + ',CODE=' + js + ',COMPILE=' + (compiled ? 'null' : compile.toString()) + ';(' + RUN.toString() + ')()<\/script></body></html>';
+      '</head><body><div id="root"></div>' + (clear ? '<script>(' + CLEAR.toString() + ')()<\/script>' : '') + '<script>var ID=' + JSON.stringify(id) + ',COMPILED=' + (compiled ? 'true' : 'false') + ',CODE=' + js + ',COMPILE=' + (compiled ? 'null' : compile.toString()) + ';(' + RUN.toString() + ')()<\/script></body></html>';
   }
 
   addEventListener('message', function (e) {
@@ -72,7 +93,7 @@
       f.className = 'lmjsx'; f.dataset.id = id; f.title = '상태창';
       f.setAttribute('sandbox', 'allow-scripts allow-popups allow-forms');
       f.style.cssText = 'display:block;width:100%;height:160px;border:0;background:transparent';
-      frames[id] = f; f.srcdoc = page(code, id, !!(opt && opt.compiled)); el.appendChild(f);
+      frames[id] = f; f.srcdoc = page(code, id, !!(opt && opt.compiled), !!(opt && opt.clearBg)); el.appendChild(f);
       return f;
     }
   };

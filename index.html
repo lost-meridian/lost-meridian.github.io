@@ -1273,7 +1273,7 @@ for(var i=0;i<ks.length;i++){var k=ks[i],n=ks[i+1];
  if((k=='settings'&&n=='plays')||(k=='plays'&&n=='settings')){h+='<div class="two" style="margin-top:0">'+S[k]+S[n]+'</div>';i++;continue}
  h+=S[k]}
 if(!h)return;box.innerHTML=h;if(intro)intro.hidden=false;
-if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){var j=J[+el.dataset.j];LMJSX.mount(el,j[0],{compiled:j[1]})})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js';sc.onload=go;document.head.appendChild(sc)}}}
+if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){var j=J[+el.dataset.j];LMJSX.mount(el,j[0],{compiled:j[1],clearBg:!!el.closest('.pcm.cmd')})})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js?v=20261224d';sc.onload=go;document.head.appendChild(sc)}}}
 if(/[?&]preview=play\b/.test(location.search)&&parent!==window){addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||!e.data.lmPlay)return;var P=e.data.lmPlay;P.open=true;box.innerHTML='';render(P);if(!box.innerHTML)box.innerHTML='<div class="psoon"><span class="ey">PREVIEW</span><h3>내용이 비어 있습니다</h3></div>'});parent.postMessage({lmPlayReady:1},location.origin)}
 else try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){})}catch(e){}
 })();
