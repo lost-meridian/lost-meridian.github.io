@@ -406,3 +406,8 @@ body>.ft{flex-shrink:0;width:100%}
 .mlg span:nth-child(n+3) svg{width:12px;height:12px}
 .reg .bd .ct{color:var(--wine)}
 .reg .bd .szf{margin-top:8px}
+
+/* 22. 플레이 안내 명령어: "/명령어 설명"을 미리보기 위 한 줄로 */
+.pcm.cmd .pch{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;min-width:0}
+.pcm.cmd .pch h4{margin:0;flex:none;white-space:nowrap}
+.pcm.cmd .pch p{margin:0;min-width:0;font-size:13.5px;color:var(--sub)}
