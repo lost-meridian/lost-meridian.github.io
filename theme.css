@@ -417,3 +417,15 @@ body>.ft{flex-shrink:0;width:100%}
 .pcm.pcx .pch p{margin:0;min-width:0;font-size:13.5px;line-height:1.4;color:var(--sub)}
 .pcm.pcx .pjsx{margin-top:0}
 @media(max-width:640px){.pcm.pcx .pch p{font-size:12.5px}}
+
+/* 23. 아이보리 자리 → 흰색 + 얇은 테두리 (12-24 하트 결정). 하위 탭 줄은 테두리 없음.
+   시작 도시 장소 칸(Huhu's·검은 잉크)과 생활 여섯 칸·명장 설명은 연한 남색, 테두리 없음 */
+html[lang]{--cream:#ffffff;--soft:#ffffff;--iv:#ffffff}
+html[lang] .tvA,html[lang] .sld,html[lang] .art .bd .csa{background-color:#ffffff!important}
+html[lang] .im{background:#ffffff}
+html[lang] .mapc svg path[fill="#FCF5E1"]{fill:#ffffff}
+html[lang] .art .bd .cs{background:#ffffff!important}
+html[lang] :is(.filters button,.tli,.reg,.roles button,.clc .tg span,.raid .hd2 span,.boss,.rules p,.fl,.sv,.bx,.ghd .tg span,.gtx .tg span,.mo,.tip,.kv div,.ol li,.stp,.gcard .tg span,.pv.gh,.pcl,.advc,.crt-msg,.crt-f,.crt-r button,.crt-gh h3 span,.tr.h,.emb2,.mo .n,pre.cp,.vs,.c1,.c2,.c3,.c4,.c5,.gslot div,.gtype>div,.city small,.tav-car,.psn,.tm,.pv:last-child,.bq,.sec.cream,.sec.navy,.raid.top,.gp,.nav a.on,.im,.sld,.art .bd .csa,.art .bd .cs,.art .bd .cs2){box-shadow:inset 0 0 0 1px #0d10261c!important}
+html[lang] .mapc svg path[fill="#FCF5E1"]{fill:#fff}
+html[lang] .tvA{background-color:#e9ecf4!important}
+html[lang] .lf,html[lang] .box2 p{background:#e9ecf4!important;box-shadow:none!important}
