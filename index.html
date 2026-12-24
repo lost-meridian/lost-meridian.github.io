@@ -1015,7 +1015,7 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261224e"><style>
+<link rel="stylesheet" href="theme.css?v=20261224f"><style>
 /* OST: 동그란 음표 버튼이 캡슐로 늘어나는 플레이어 */
 .ostw{position:fixed;right:16px;bottom:20px;z-index:60;display:flex;align-items:center;padding:0;background:transparent;border-radius:999px;font-family:Pretendard,sans-serif;transition:background .25s,box-shadow .25s}
 .ost-open .ostw{background:#fff;box-shadow:0 8px 22px -8px #0d102655,inset 0 0 0 1px #0d102614}
@@ -1254,7 +1254,7 @@ var m=A(P.models).filter(function(x){return x.name||x.why});
 if(m.length)S.models='<div class="pc"><small>MODEL</small><h3>추천 모델</h3><div class="models">'+m.map(function(x,i){return '<div class="mo"><span class="n">'+(i+1)+'</span><b>'+esc(x.name)+(x.best?'<em>BEST</em>':'')+'</b>'+(x.showWhy&&x.why?'<span>'+T(x.why)+'</span>':'')+'</div>'}).join('')+'</div></div>';
 if(P.persona||P.personaTip)S.persona='<div class="pc"><small>PERSONA</small><h3>추천 기입사항</h3>'+(P.persona?'<pre class="cp">'+esc(P.persona)+'</pre>':'')+(P.personaTip?'<p class="tip"><b>TIP</b>'+T(P.personaTip)+'</p>':'')+'</div>';
 function jitems(v){return (typeof v=='string'?[v]:A(v)).map(function(x){return typeof x=='string'?{code:x}:(x||{})}).filter(function(x){return String(x.js||x.code||'').trim()||x.name})}
-function jcmd(x,i){var d=x.showDesc&&x.desc;return '<div class="pcm cmd">'+(x.name||d?'<div class="pch"><span class="no">'+(i+1)+'</span>'+(x.name?'<h4>'+esc(x.name)+'</h4>':'')+(d?'<p>'+T(x.desc)+'</p>':'')+'</div>':'')+(String(x.js||'').trim()?jx(x.js,1):String(x.code||'').trim()?jx(x.code):'')+'</div>'}
+function jcmd(x,i){var d=x.showDesc&&x.desc;return '<div class="pcm pcx">'+(x.name||d?'<div class="pch"><span class="no">'+(i+1)+'</span>'+(x.name?'<h4>'+esc(x.name)+'</h4>':'')+(d?'<p>'+T(x.desc)+'</p>':'')+'</div>':'')+(String(x.js||'').trim()?jx(x.js,1):String(x.code||'').trim()?jx(x.code):'')+'</div>'}
 function jitem(x){return '<div class="pcm">'+(x.name?'<h4>'+esc(x.name)+'</h4>':'')+(String(x.js||'').trim()?jx(x.js,1):String(x.code||'').trim()?jx(x.code):'')+(x.showDesc&&x.desc?'<p>'+T(x.desc)+'</p>':'')+'</div>'}
 var sts=jitems(P.status);
 if(sts.length)S.status='<div class="pc"><small>STATUS</small><h3>상태창</h3><div class="pjl">'+sts.map(jitem).join('')+'</div>'+(P.statusTip?'<p class="tip"><b>TIP</b>'+T(P.statusTip)+'</p>':'')+'</div>';
@@ -1273,7 +1273,7 @@ for(var i=0;i<ks.length;i++){var k=ks[i],n=ks[i+1];
  if((k=='settings'&&n=='plays')||(k=='plays'&&n=='settings')){h+='<div class="two" style="margin-top:0">'+S[k]+S[n]+'</div>';i++;continue}
  h+=S[k]}
 if(!h)return;box.innerHTML=h;if(intro)intro.hidden=false;
-if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){var j=J[+el.dataset.j];LMJSX.mount(el,j[0],{compiled:j[1],clearBg:!!el.closest('.pcm.cmd')})})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js?v=20261224d';sc.onload=go;document.head.appendChild(sc)}}}
+if(J.length){var go=function(){$$('.pjsx',box).forEach(function(el){var j=J[+el.dataset.j];LMJSX.mount(el,j[0],{compiled:j[1],clearBg:!!el.closest('.pcm.pcx')})})};if(window.LMJSX)go();else{var sc=document.createElement('script');sc.src='jsx-frame.js?v=20261224d';sc.onload=go;document.head.appendChild(sc)}}}
 if(/[?&]preview=play\b/.test(location.search)&&parent!==window){addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||!e.data.lmPlay)return;var P=e.data.lmPlay;P.open=true;box.innerHTML='';render(P);if(!box.innerHTML)box.innerHTML='<div class="psoon"><span class="ey">PREVIEW</span><h3>내용이 비어 있습니다</h3></div>'});parent.postMessage({lmPlayReady:1},location.origin)}
 else try{fetch('play.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){})}catch(e){}
 })();

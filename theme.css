@@ -408,11 +408,12 @@ body>.ft{flex-shrink:0;width:100%}
 .reg .bd .szf{margin-top:8px}
 
 /* 22. 플레이 안내 명령어: 번호 + "/명령어 설명" 한 줄, 배경 없음.
-   미리보기 창이 가로 420px로 가운데 놓이니 명령어 줄도 같은 폭에 맞춰 창 바로 위에 붙임 */
-.pcm.cmd{width:100%;max-width:422px;margin:0 auto}
-.pcm.cmd .pch{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;min-width:0;line-height:1.4}
-.pcm.cmd .pch .no{flex:none;min-width:12px;color:var(--wine);font:800 15px/1 'Chakra Petch',Pretendard,sans-serif}
-.pcm.cmd .pch h4{margin:0;flex:none;white-space:nowrap;line-height:1.4}
-.pcm.cmd .pch p{margin:0;min-width:0;font-size:13.5px;line-height:1.4;color:var(--sub)}
-.pcm.cmd .pjsx{margin-top:0}
-@media(max-width:640px){.pcm.cmd .pch p{font-size:12.5px}}
+   미리보기 창이 가로 420px로 가운데 놓이니 명령어 줄도 같은 폭에 맞춰 창 바로 위에 붙임.
+   (예전 .cmd 칸 규칙과 겹치지 않게 클래스는 pcx) */
+.pcm.pcx{width:100%;max-width:422px;margin:0 auto}
+.pcm.pcx .pch{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;min-width:0;line-height:1.4}
+.pcm.pcx .pch .no{flex:none;min-width:12px;color:var(--wine);font:800 15px/1 'Chakra Petch',Pretendard,sans-serif}
+.pcm.pcx .pch h4{margin:0;flex:none;white-space:nowrap;line-height:1.4}
+.pcm.pcx .pch p{margin:0;min-width:0;font-size:13.5px;line-height:1.4;color:var(--sub)}
+.pcm.pcx .pjsx{margin-top:0}
+@media(max-width:640px){.pcm.pcx .pch p{font-size:12.5px}}
