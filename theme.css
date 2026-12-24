@@ -407,10 +407,12 @@ body>.ft{flex-shrink:0;width:100%}
 .reg .bd .ct{color:var(--wine)}
 .reg .bd .szf{margin-top:8px}
 
-/* 22. 플레이 안내 명령어: 번호 + "/명령어 설명" 한 줄, 배경 없음 */
-.pcm.cmd .pch{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;min-width:0}
-.pcm.cmd .pch .no{flex:none;min-width:14px;color:var(--wine);font:800 15px/1 'Chakra Petch',Pretendard,sans-serif}
-.pcm.cmd .pch h4{margin:0;flex:none;white-space:nowrap}
-.pcm.cmd .pch p{margin:0;min-width:0;font-size:13.5px;color:var(--sub)}
+/* 22. 플레이 안내 명령어: 번호 + "/명령어 설명" 한 줄, 배경 없음.
+   미리보기 창이 가로 420px로 가운데 놓이니 명령어 줄도 같은 폭에 맞춰 창 바로 위에 붙임 */
+.pcm.cmd{width:100%;max-width:422px;margin:0 auto}
+.pcm.cmd .pch{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;min-width:0;line-height:1.4}
+.pcm.cmd .pch .no{flex:none;min-width:12px;color:var(--wine);font:800 15px/1 'Chakra Petch',Pretendard,sans-serif}
+.pcm.cmd .pch h4{margin:0;flex:none;white-space:nowrap;line-height:1.4}
+.pcm.cmd .pch p{margin:0;min-width:0;font-size:13.5px;line-height:1.4;color:var(--sub)}
 .pcm.cmd .pjsx{margin-top:0}
-@media(max-width:640px){.pcm.cmd .pch{gap:8px}.pcm.cmd .pch p{font-size:12.5px;line-height:1.45}}
+@media(max-width:640px){.pcm.cmd .pch p{font-size:12.5px}}
