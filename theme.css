@@ -567,3 +567,6 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 @media(min-width:601px){.lmn.port{display:flex!important;align-items:center}.lmn.port .lmn-hero{flex:0 0 50%;max-width:50%;align-self:flex-start!important}.lmn.port .lmn-body{flex:1 1 0;min-width:0;align-self:center}}
 /* 배너 이름 아래 한글 문구: 굵기 보통으로 (자간은 그대로) */
 .bcap em.ko{font-weight:500!important}
+
+/* 35. 진짜 원인: index.html 옛 규칙 .port{aspect-ratio:832/1216}이 카드(.lmn.port) 전체에 걸려 카드 높이가 그림 비율로 고정됐음 → 카드는 비율 없음 */
+.lmn.port{aspect-ratio:auto!important;height:auto!important}
