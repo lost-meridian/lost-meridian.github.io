@@ -523,3 +523,10 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .lmn-row>b{font-size:12px}.lmn-row>span{font-size:13px}
 .lmn-desc{font-size:13.5px;line-height:1.8}
 @media(max-width:560px){.lmn-name span{font-size:31px}.lmn-quote{font-size:13px}.lmn-ph b{font-size:19px}.lmn-row>b{font-size:11.5px}.lmn-row>span{font-size:12.5px}.lmn-desc{font-size:13px}}
+
+/* 28. 공지 카드 세로 그림: 원래 비율(832×1216) 그대로 보여 얼굴이 안 잘리게 (PC·폰) */
+.lmn.port .lmn-hero{aspect-ratio:832/1216!important;min-height:0!important;height:auto}
+.lmn.port .lmn-hero img{object-position:50% 0}
+.lmn.port{align-items:stretch}
+@media(min-width:601px){.lmn.port{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+@media(max-width:600px){.lmn.port .lmn-hero{max-height:none}}
