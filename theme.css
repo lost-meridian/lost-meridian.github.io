@@ -530,3 +530,8 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .lmn.port{align-items:stretch}
 @media(min-width:601px){.lmn.port{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 @media(max-width:600px){.lmn.port .lmn-hero{max-height:none}}
+
+/* 29. NOIR 이름 글씨는 원래 크기로 되돌림 (27절에서 본문과 같이 줄였던 것) */
+.lmn-name span{font-size:44px}
+.lmn-ph b{font-size:24px}
+@media(max-width:560px){.lmn-name span{font-size:38px}.lmn-ph b{font-size:22px}}
