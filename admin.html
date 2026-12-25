@@ -272,7 +272,7 @@
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" />
-  <link rel="stylesheet" href="admin-theme.css?v=20261213c" />
+  <link rel="stylesheet" href="admin-theme.css?v=20261225a" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -581,7 +581,7 @@
       const draw = () => {
         const s = prev || E.img, t = $("b_nick").value.trim() || "닉네임 없음";
         const nm = $("b_name").value.trim();
-        [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" draggable="false" style="object-position:${cssPos(E[k] || (k === "posM" ? E.pos : ""))}" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap ${E.side === "left" ? "cap-l" : "cap-r"}"><b>${esc(t)}</b>${nm ? `<span>${esc(nm)}</span>` : ""}</div>`);
+        [["pvPc", "pos"], ["pvMo", "posM"]].forEach(([id, k]) => $(id).innerHTML = (s ? `<img src="${esc(s)}" alt="" draggable="false" style="object-position:${cssPos(E[k] || (k === "posM" ? E.pos : ""))}" onerror="rawFallback(this)" />` : `<div class="ph">CHARACTER IMAGE</div>`) + `<div class="cap ${E.side === "left" ? "cap-l" : "cap-r"}"><b>${esc(t)}</b>${nm ? `<span${/[\u3131-\u318e\uac00-\ud7a3]/.test(nm) ? ' class="ko"' : ""}>${esc(nm)}</span>` : ""}</div>`);
         document.querySelectorAll(".pv-reset").forEach(b => b.classList.toggle("hidden", !s));
         $("bImgBox").querySelector(".pv-hint").classList.toggle("hidden", !s);
         $("bNoImg").classList.toggle("hidden", !s);

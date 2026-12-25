@@ -1015,7 +1015,7 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261224g"><style>
+<link rel="stylesheet" href="theme.css?v=20261225a"><style>
 /* OST: 동그란 음표 버튼이 캡슐로 늘어나는 플레이어 */
 .ostw{position:fixed;right:16px;bottom:20px;z-index:60;display:flex;align-items:center;padding:0;background:transparent;border-radius:999px;font-family:Pretendard,sans-serif;transition:background .25s,box-shadow .25s}
 .ost-open .ostw{background:#fff;box-shadow:0 8px 22px -8px #0d102655,inset 0 0 0 1px #0d102614}
@@ -1189,7 +1189,7 @@ var trk=$('.trk'),vp=$('.vp'),BT=$('.btabs'),BW=$('.bnr'),SL=[],TB=[],cur=0,tm;
 function bnrBuild(list){list=Array.isArray(list)?list:[];C.banners=list;clearTimeout(tm);cur=0;if(BW)BW.hidden=!list.length;
 function nk(b){return b.nick!=null?b.nick:(b.title||'')}
 function bpos(s){var m=/^(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/.exec(s||'');return m?m[1]+'% '+m[2]+'%':'50% 50%'}
-trk.style.transform='';trk.innerHTML=list.map(function(b,i){var n=nk(b),m=b.name||'',sc=!(b.img||n||m)?' ph':b.side==='left'?' cap-l':' cap-r';return (b.link?'<a class="sld'+sc+'" href="'+esc(b.link)+'">':'<div class="sld nolink'+sc+'">')+(b.img?'<img src="'+esc(b.img)+'" alt="" onload="this.classList.add(\'ld\')" style="--pp:'+bpos(b.pos)+';--pm:'+bpos(b.posM||b.pos)+'">':'<span class="sph"></span>')+((n||m)?'<span class="bcap"><b>'+esc(n)+'</b>'+(m?'<em>'+esc(m)+'</em>':'')+'</span>':'')+(b.link?'</a>':'</div>')}).join('');
+trk.style.transform='';trk.innerHTML=list.map(function(b,i){var n=nk(b),m=b.name||'',sc=!(b.img||n||m)?' ph':b.side==='left'?' cap-l':' cap-r';return (b.link?'<a class="sld'+sc+'" href="'+esc(b.link)+'">':'<div class="sld nolink'+sc+'">')+(b.img?'<img src="'+esc(b.img)+'" alt="" onload="this.classList.add(\'ld\')" style="--pp:'+bpos(b.pos)+';--pm:'+bpos(b.posM||b.pos)+'">':'<span class="sph"></span>')+((n||m)?'<span class="bcap"><b>'+esc(n)+'</b>'+(m?'<em'+(/[\u3131-\u318e\uac00-\ud7a3]/.test(m)?' class="ko"':'')+'>'+esc(m)+'</em>':'')+'</span>':'')+(b.link?'</a>':'</div>')}).join('');
 BT.style.gridTemplateColumns='repeat('+Math.max(list.length,1)+',minmax(0,1fr))';
 BT.innerHTML=list.map(function(b){return '<button><i><s></s></i><b>'+esc(nk(b))+'</b>'+(b.name?'<small>'+esc(b.name)+'</small>':'')+'</button>'}).join('');
 BT.style.visibility=list.some(function(b){return b.img||nk(b)||b.name})?'':'hidden';$$('img',trk).forEach(function(x){if(x.complete&&x.naturalWidth)x.classList.add('ld')});SL=$$('.sld');TB=$$('button',BT);pos=0;
