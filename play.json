@@ -43,25 +43,6 @@
   }
  ],
  "statusTip": "상태창은 하나입니다. 게임을 실행하면 게임 화면이, 게임을 끄거나 로그아웃하면 현실 화면이 먼저 뜨고, 오른쪽 위 버튼으로 반대쪽을 볼 수 있습니다.",
- "settings": [
-  {
-   "k": "설정 항목",
-   "v": "값"
-  },
-  {
-   "k": "설정 항목",
-   "v": "값"
-  },
-  {
-   "k": "설정 항목",
-   "v": "값"
-  }
- ],
- "plays": [
-  "플레이 방법을 적어 주세요.",
-  "플레이 방법을 적어 주세요.",
-  "플레이 방법을 적어 주세요."
- ],
  "commands": [
   {
    "name": "/링크",
@@ -92,21 +73,9 @@
   "models",
   "persona",
   "status",
-  "commands",
-  "settings",
-  "plays",
-  "comment"
+  "commands"
  ],
- "comment": [
-  "제작자 코멘트를 적어 주세요.",
-  "두 번째 문단을 적어 주세요."
- ],
- "sign": "— 제작자",
- "soon": {
-  "settings": true,
-  "plays": true,
-  "comment": true
- },
+ "soon": {},
  "vault": {
   "v": 1,
   "iv": "mWm/ZMdhRAYBMUMC",

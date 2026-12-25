@@ -79,6 +79,9 @@
     .item-main { flex: 1; min-width: 0; }
     .item-title { font-weight: 800; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-sub { font-size: .78rem; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .item.is-hidden .item-title, .item.is-hidden .tag { opacity: .5; }
+    .badge.off { background: #eceef4; color: #6b6f86; }
+    .icon.on { color: #9D3645; }
     .badge { display: inline-block; font-size: .66rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: #e6f4ec; color: #2f8a57; margin-left: 5px; vertical-align: 1px; }
     .item-actions { display: flex; gap: 2px; flex-shrink: 0; }
     .icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--sub); }
@@ -374,7 +377,10 @@
       down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
       edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>`,
       del: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`,
-      x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+      x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+      link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,
+      eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`,
+      eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 7.4C3.9 9.1 2 12 2 12s3.6 6 10 6a9.6 9.6 0 0 0 4.1-.9M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></svg>`
     };
     function confirmBox(msg, ok = "확인") {
       return new Promise(res => {
@@ -418,6 +424,9 @@
     const S = { banners: [], bBase: "[]", news: [], nBase: "[]", play: null, pBase: "null", files: {}, prev: {}, nfiles: {}, nprev: {}, busy: false };
     const clean = list => list.map(b => { const o = {}; if (b.nick == null && b.title != null) b.nick = b.title; FIELDS.forEach(k => o[k] = String(b[k] ?? "")); return o; });
     const sortN = a => a.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
+    const SITE = "https://lost-meridian.github.io/";
+    const newsId = (d, list, self) => { const base = String(d || "").replace(/\D/g, "") || "news"; let k = 1; while (list.some(x => x !== self && x.id === base + "-" + k)) k++; return base + "-" + k; };
+    const newsHash = n => "#news/" + (n.id || "");
     async function getJSON(path) {
       if (connected()) { try { const j = await ghRead(path); return j ? JSON.parse(b64Text(j.content)) : null; } catch {} }
       try { const r = await fetch(path + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? r.json() : null; } catch { return null; }
@@ -439,7 +448,7 @@
     const nChanges = () => diffCount(S.news, JSON.parse(S.nBase));
     const pChanges = () => S.play && JSON.stringify(S.play) !== S.pBase ? 1 : 0;
     const allChanges = () => bChanges() + nChanges() + pChanges();
-    const ORD = ["models", "persona", "status", "settings", "plays", "commands", "comment"];
+    const ORD = ["models", "persona", "status", "commands"];
     function jItems(v) {
       const str = x => String(x ?? "");
       return (typeof v === "string" ? [v] : Array.isArray(v) ? v : []).map(x => typeof x === "string" ? { name: "", code: x, showDesc: false, desc: "" } : { name: str(x && x.name), code: str(x && x.code), showDesc: !!(x && x.showDesc), desc: str(x && x.desc) }).filter((x, i, a) => a.length > 1 || x.code.trim() || x.name);
@@ -452,11 +461,8 @@
         models: A(P.models).map(x => ({ name: str(x.name), best: !!x.best, showWhy: !!x.showWhy, why: str(x.why) })),
         persona: str(P.persona), personaTip: str(P.personaTip),
         status: jItems(P.status), statusTip: str(P.statusTip),
-        settings: A(P.settings).map(x => ({ k: str(x.k), v: str(x.v) })),
-        plays: A(P.plays).map(str),
         commands: jItems(P.commands),
         order: (o => (ORD.forEach(k => o.includes(k) || o.push(k)), o))(A(P.order).filter((k, i, a) => ORD.includes(k) && a.indexOf(k) === i)),
-                comment: A(P.comment).map(str), sign: str(P.sign),
         soon: Object.fromEntries(ORD.filter(k => P.soon && P.soon[k]).map(k => [k, true]))
       };
     }
@@ -468,7 +474,7 @@
       document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
       ["banners", "news", "play"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab)); $("prevBtn").classList.toggle("hidden", tab !== "play");
     });
-    const linkName = l => (LINKS.find(x => x[0] === l) || [, l || "이동 없음"])[1];
+    const linkName = l => { const n = /^#news\//.test(l || "") && S.news.find(x => x.id && newsHash(x) === l); return n ? "소식 · " + n.t : (LINKS.find(x => x[0] === l) || [, l || "이동 없음"])[1]; };
     const srcOf = b => S.prev[b._id] || b.img;
     function renderBanners() {
       const el = $("bannerList");
@@ -492,18 +498,21 @@
       const el = $("newsList");
       if (!S.news.length) { el.innerHTML = `<div class="empty">아직 소식이 없어요.<br/>"+ 새 소식"을 눌러 첫 글을 올려 보세요.</div>`; return; }
       const base = JSON.parse(S.nBase).map(x => JSON.stringify(x));
-      el.innerHTML = S.news.map((n, i) => `
-        <div class="item" data-edit-n="${i}">
+      let shown = 0;
+      el.innerHTML = S.news.map((n, i) => { const home = !n.h && shown++ < 6; return `
+        <div class="item${n.h ? " is-hidden" : ""}" data-edit-n="${i}">
           <span class="tag ${TAG[n.c] || "t4"}">${esc(n.c)}</span>
           <div class="item-main">
-            <div class="item-title">${esc(n.t || "(제목 없음)")}${base.includes(JSON.stringify(n)) ? "" : `<span class="badge">바뀜</span>`}</div>
-            <div class="item-sub">${esc(n.d)}${i < 6 ? " · 홈에 보임" : ""}</div>
+            <div class="item-title">${esc(n.t || "(제목 없음)")}${n.h ? `<span class="badge off">비공개</span>` : ""}${base.includes(JSON.stringify(n)) ? "" : `<span class="badge">바뀜</span>`}</div>
+            <div class="item-sub">${esc(n.d)}${n.id ? " · #news/" + esc(n.id) : ""}${n.h ? " · 사이트에 안 보임" : home ? " · 홈에 보임" : ""}</div>
           </div>
           <div class="item-actions">
+            <button class="icon" data-act="copy" data-list="news" data-i="${i}" aria-label="주소 복사" title="주소 복사">${I.link}</button>
+            <button class="icon${n.h ? " on" : ""}" data-act="hide" data-list="news" data-i="${i}" aria-label="${n.h ? "공개로 돌리기" : "비공개로 숨기기"}" title="${n.h ? "공개로 돌리기" : "비공개로 숨기기"}">${n.h ? I.eyeOff : I.eye}</button>
             <button class="icon" data-act="edit" data-list="news" data-i="${i}" aria-label="수정">${I.edit}</button>
             <button class="icon del" data-act="del" data-list="news" data-i="${i}" aria-label="삭제">${I.del}</button>
           </div>
-        </div>`).join("");
+        </div>`; }).join("");
     }
     function renderStatus() {
       const b = bChanges(), n = nChanges(), pc = pChanges(), all = b + n + pc;
@@ -531,6 +540,14 @@
       if (b.dataset.act === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
       else if (b.dataset.act === "down" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
       else if (b.dataset.act === "edit") return openNews(i);
+      else if (b.dataset.act === "copy") {
+        const n = arr[i]; if (!n.id) { n.id = newsId(n.d, arr, n); renderAll(); }
+        const url = SITE + newsHash(n);
+        try { await navigator.clipboard.writeText(url); toast(S.nBase.includes('"id":"' + n.id + '"') ? "주소를 복사했어요 · " + newsHash(n) : "주소를 복사했어요 · 사이트에 올린 뒤부터 열려요"); }
+        catch { prompt("이 주소를 복사해 주세요", url); }
+        return;
+      }
+      else if (b.dataset.act === "hide") { if (arr[i].h) delete arr[i].h; else arr[i].h = true; toast(arr[i].h ? "비공개로 숨겼어요 · 사이트에 올리면 안 보여요" : "다시 공개했어요 · 사이트에 올리면 보여요"); }
       else if (b.dataset.act === "del") {
         const name = list === "banners" ? arr[i].nick : arr[i].t;
         if (!(await confirmBox(`"${name || "이 항목"}"을(를) 지울까요?\n사이트에 올리기 전까지는 사이트에서 안 지워져요`, "지우기"))) return;
@@ -554,7 +571,7 @@
       const isNew = i < 0;
       const E = isNew ? { _id: ++uidN, img: "", nick: "", name: "", link: "#home", pos: "", posM: "", side: "right" } : clone(S.banners[i]);
       let file = S.files[E._id] || null, prev = S.prev[E._id] || "";
-      const none = !E.link, known = none || LINKS.some(x => x[0] === E.link);
+      const none = !E.link, known = none || LINKS.some(x => x[0] === E.link) || S.news.some(n => n.id && !n.h && newsHash(n) === E.link);
       openEditor(isNew ? "새 배너" : "배너 수정", `
         <div class="img-box" id="bImgBox">
           <div class="pv-hint">사진을 끌어서 PC·모바일에서 보일 부분을 각각 맞춰요</div>
@@ -573,7 +590,7 @@
         <label class="f">이름 (선택)<input type="text" id="b_name" value="${esc(E.name)}" placeholder="비우면 닉네임만 보여요" /></label></div>
         <div class="f">글씨 위치 <small>인물을 가리지 않는 쪽으로 골라 주세요</small><div class="chips" id="bSide"><button type="button" data-side="left" class="${E.side === "left" ? "on" : ""}">왼쪽</button><button type="button" data-side="right" class="${E.side !== "left" ? "on" : ""}">오른쪽</button></div></div>
         <div class="f">누르면 이동할 곳
-          <select id="b_linkSel"><option value="__none"${none ? " selected" : ""}>이동 없음</option>${LINKS.map(([v, t]) => `<option value="${v}"${E.link === v ? " selected" : ""}>${t}</option>`).join("")}<option value=""${known ? "" : " selected"}>직접 입력</option></select>
+          <select id="b_linkSel"><option value="__none"${none ? " selected" : ""}>이동 없음</option>${LINKS.map(([v, t]) => `<option value="${v}"${E.link === v ? " selected" : ""}>${t}</option>`).join("")}${S.news.filter(n => n.id && !n.h).length ? `<optgroup label="소식 글">${S.news.filter(n => n.id && !n.h).map(n => `<option value="${esc(newsHash(n))}"${E.link === newsHash(n) ? " selected" : ""}>소식 · ${esc(n.t)}</option>`).join("")}</optgroup>` : ""}<option value=""${known ? "" : " selected"}>직접 입력</option></select>
           <input type="text" id="b_link" class="${known ? "hidden" : ""}" value="${esc(E.link)}" placeholder="#news/0 또는 https://" />
         </div>
 `,
@@ -842,8 +859,8 @@
         const t = $("n_t").value.trim(); if (!t) { toast("제목을 적어 주세요"); return $("n_t").focus(); }
         const d = $("n_d").value.replace(/-/g, ".") || today();
         const paras = () => $("n_b").value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
-        if (isNew) S.news.push({ c: cat, t, d, b: paras() });
-        else { const o = S.news[i]; o.c = cat; o.t = t; o.d = d; if (!html) o.b = paras(); }
+        if (isNew) S.news.push({ id: newsId(d, S.news), c: cat, t, d, b: paras() });
+        else { const o = S.news[i]; if (!o.id) o.id = newsId(d, S.news, o); o.c = cat; o.t = t; o.d = d; if (!html) o.b = paras(); }
         sortN(S.news); closeEditor(); renderAll(); toast(isNew ? "소식을 추가했어요 · 사이트에 올리면 반영돼요" : "고쳤어요 · 사이트에 올리면 반영돼요");
       };
     }
