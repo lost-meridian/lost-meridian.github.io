@@ -449,3 +449,64 @@ a.lm-btn.navy,.art .bd a.lm-btn.navy{border-color:var(--navy);background:var(--n
 a.lm-btn.navy:hover,.art .bd a.lm-btn.navy:hover{background:#22264a;color:#fff}
 a.lm-btn.wide{width:100%;justify-content:center}
 @media(max-width:560px){a.lm-btn,.art .bd a.lm-btn{min-height:36px;padding:0 14px;font-size:13px}}
+
+/* 26. 공지용 신규 캐릭터 공개 카드 (.lmn): 등장 효과·빛 줄기·대사 타이핑. 소식 본문 HTML에서 클래스로 씀 */
+.lmn{position:relative;margin:4px 0 6px;background:#fff;border:1px solid #0d10261f;overflow:hidden;isolation:isolate}
+.lmn::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#9D3645 30%,#F7E7B2 50%,#9D3645 70%,transparent);transform:translateX(-100%);animation:lmnScan 3.2s 1s ease-in-out infinite;z-index:3}
+.lmn-hero{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0d1026}
+.lmn-hero img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.14);filter:brightness(.55) saturate(.7);animation:lmnZoom 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+.lmn-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#0d1026cc);pointer-events:none}
+.lmn-shine{position:absolute;top:-20%;bottom:-20%;left:0;width:28%;background:linear-gradient(90deg,transparent,#ffffff59,transparent);transform:translateX(-160%) skewX(-18deg);animation:lmnShine 5s 1.2s ease-in-out infinite;z-index:1;pointer-events:none}
+.lmn-bar{position:absolute;right:-6%;height:5px;transform:skewX(-30deg) translateX(110%);z-index:2;animation:lmnBar .8s cubic-bezier(.2,.8,.2,1) forwards}
+.lmn-bar.a{bottom:22%;width:42%;background:#9D3645;animation-delay:.5s}
+.lmn-bar.b{bottom:calc(22% - 11px);width:26%;background:#F7E7B2;animation-delay:.68s}
+.lmn-tag{position:absolute;left:20px;bottom:16px;z-index:2;font:italic 600 12px/1 'Chakra Petch',sans-serif;letter-spacing:.6em;color:#F7E7B2;opacity:0;animation:lmnTag 1s .9s ease-out forwards}
+.lmn-body{padding:18px 22px 22px}
+.lmn-name{overflow:hidden}
+.lmn-name span{display:inline-block;font:italic 700 44px/1 'Chakra Petch',sans-serif;letter-spacing:.02em;color:#0d1026;clip-path:inset(0 100% 0 0);animation:lmnName .9s 1.05s cubic-bezier(.7,0,.2,1) forwards}
+.lmn-role{margin-top:8px;font-size:13.5px;font-weight:800;color:#6b6f86;opacity:0;transform:translateY(6px);animation:lmnUp .6s 1.5s ease-out forwards}
+.lmn-line{position:relative;height:3px;width:0;margin-top:14px;background:#9D3645;box-shadow:0 0 10px #9D364599;animation:lmnLine .7s 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+.lmn-line::after{content:"";position:absolute;left:calc(100% + 6px);top:0;width:14px;height:3px;background:#F7E7B2;transform:skewX(-30deg);opacity:0;animation:lmnUp .3s 2.2s forwards}
+.lmn-quote{margin-top:16px;padding:12px 16px;border-left:3px solid #9D3645;background:#e9ecf4;font-weight:700;line-height:1.6;color:#0d1026;opacity:0;animation:lmnUp .4s 1.9s forwards}
+.lmn-quote span{opacity:0;animation:lmnChar .01s calc(2.1s + var(--i,0) * 55ms) forwards}
+.lmn-caret{display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-.15em;background:#9D3645;opacity:0;animation:lmnChar .01s calc(2.1s + var(--i,0) * 55ms) forwards,lmnBlink .9s steps(1) calc(2.2s + var(--i,0) * 55ms) infinite}
+.lmn-prof{margin:4px 0}
+.lmn-ph{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;opacity:0;transform:translateY(6px);animation:lmnUp .5s 3.5s ease-out forwards}
+.lmn-ph b{font:italic 700 24px/1 'Chakra Petch',sans-serif;color:#0d1026}
+.lmn-ph span{font-size:13.5px;font-weight:700;color:#6b6f86}
+.lmn-info{display:grid;grid-template-columns:118px minmax(0,1fr);border-top:1px solid #0d1026;margin:4px 0}
+.lmn-row{display:contents}
+.lmn-row>b,.lmn-row>span{padding:11px 4px;border-bottom:1px solid #0d10261f;opacity:0;transform:translateX(-8px);animation:lmnIn .5s calc(3.6s + var(--i,0) * 140ms) ease-out forwards}
+.lmn-row>b{font-size:13px;font-weight:800;color:#9D3645}
+.lmn-row>span{font-size:14px;font-weight:600;color:#0d1026}
+.lmn-row>span b{font-weight:800;color:#9D3645}
+.lmn-desc{margin:16px 0 0!important;font-size:14.5px;line-height:1.85;color:#3d4056;opacity:0;transform:translateY(6px);animation:lmnUp .7s 4.1s ease-out forwards}
+.lmn-desc b{font-weight:800;color:#0d1026}
+.lmn-btns{opacity:0;animation:lmnUp .6s 4.6s ease-out forwards}
+.art .bd a.lm-btn.shine,a.lm-btn.shine{position:relative;overflow:hidden}
+a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:translateX(-150%) skewX(-20deg);animation:lmnShine 3.6s 5.1s ease-in-out infinite}
+@keyframes lmnZoom{to{transform:scale(1);filter:brightness(1) saturate(1)}}
+@keyframes lmnShine{0%{transform:translateX(-160%) skewX(-18deg)}35%,100%{transform:translateX(480%) skewX(-18deg)}}
+@keyframes lmnScan{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@keyframes lmnBar{to{transform:skewX(-30deg) translateX(0)}}
+@keyframes lmnTag{from{opacity:0;letter-spacing:1.2em}to{opacity:1;letter-spacing:.32em}}
+@keyframes lmnName{to{clip-path:inset(0 -10% 0 0)}}
+@keyframes lmnUp{to{opacity:1;transform:none}}
+@keyframes lmnIn{to{opacity:1;transform:none}}
+@keyframes lmnLine{to{width:86px}}
+@keyframes lmnChar{to{opacity:1}}
+@keyframes lmnBlink{50%{visibility:hidden}}
+/* 세로 초상 + 눈 (.lmn.port) */
+.lmn.port{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.lmn.port .lmn-hero{aspect-ratio:auto;min-height:100%;background:#eef0f6}
+.lmn.port .lmn-hero img{position:absolute;inset:0;object-position:50% 18%;transform:scale(1.12);filter:brightness(1.6) contrast(.7) blur(3px);animation:lmnSnowIn 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+.lmn.port .lmn-hero::after{background:linear-gradient(90deg,transparent 70%,#ffffff8c)}
+.lmn.port .lmn-body{display:flex;flex-direction:column;justify-content:center;padding:26px 26px 26px 22px}
+.lmn.port .lmn-tag{position:static;margin:0 0 12px;color:#9D3645;animation-delay:.6s}
+.lmn.port .lmn-bar.a{bottom:12%}.lmn.port .lmn-bar.b{bottom:calc(12% - 11px)}
+.lmn-snow{position:absolute;top:-12px;left:var(--x,50%);width:var(--s,4px);height:var(--s,4px);border-radius:50%;background:#fff;box-shadow:0 0 6px #ffffffcc,0 0 1px #9aa3c4;opacity:0;z-index:2;pointer-events:none;animation:lmnSnow var(--d,7s) linear var(--w,0s) infinite}
+@keyframes lmnSnowIn{to{transform:scale(1);filter:none}}
+@keyframes lmnSnow{0%{opacity:0;transform:translate(0,0)}10%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate(var(--sx,18px),460px)}}
+@media(max-width:600px){.lmn.port{grid-template-columns:minmax(0,1fr)}.lmn.port .lmn-hero{aspect-ratio:4/5;min-height:0}.lmn.port .lmn-hero::after{background:linear-gradient(180deg,transparent 75%,#ffffffb3)}.lmn.port .lmn-body{padding:18px 16px 20px}@keyframes lmnSnow{0%{opacity:0;transform:translate(0,0)}10%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate(var(--sx,18px),520px)}}}
+@media(max-width:560px){.lmn-body{padding:16px 16px 18px}.lmn-name span{font-size:36px}.lmn-tag{left:14px;bottom:12px;font-size:11px}.lmn-info{grid-template-columns:100px minmax(0,1fr)}.lmn-desc{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.lmn *,.lmn::before,.lmn-btns,.lmn-row>b,.lmn-row>span,.lmn-ph,.lmn-desc,.lmn-caret{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}.lmn-line{width:86px}.lmn-shine,.lmn::before,.lmn-snow{display:none}}
