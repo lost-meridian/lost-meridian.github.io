@@ -570,3 +570,6 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 
 /* 35. 진짜 원인: index.html 옛 규칙 .port{aspect-ratio:832/1216}이 카드(.lmn.port) 전체에 걸려 카드 높이가 그림 비율로 고정됐음 → 카드는 비율 없음 */
 .lmn.port{aspect-ratio:auto!important;height:auto!important}
+
+/* 36. 공지 카드 둘레 회색 테두리 없앰 */
+.lmn{border:0!important}
