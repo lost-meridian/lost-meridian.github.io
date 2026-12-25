@@ -800,7 +800,7 @@
         <div class="f">분류<div class="chips" id="nCats">${CATS.map(c => `<button type="button" data-cat="${c}" class="${c === cat ? "on" : ""}">${c}</button>`).join("")}</div></div>
         <label class="f">날짜<input type="date" id="n_d" value="${(cur ? cur.d : today()).replace(/\./g, "-")}" /></label>
         <label class="f">제목<input type="text" id="n_t" value="${esc(cur ? cur.t : "")}" /></label>
-        ${html ? `<div class="note">이 글은 디자인이 들어간 글이라 본문은 여기서 고칠 수 없어요. 분류·날짜·제목만 바뀌어요.</div>` : `<label class="f">본문 <small>빈 줄을 넣으면 문단이 나뉘어요</small><textarea id="n_b">${esc(cur ? bodyText(cur.b) : "")}</textarea></label>
+        ${html ? `<div class="note">이 글은 디자인이 들어간 글이라 본문은 여기서 고칠 수 없어요. 분류·날짜·제목만 바뀌어요.</div>` : `<label class="f">본문 <small>빈 줄을 넣으면 문단이 나뉘어요 · HTML도 쓸 수 있어요(스크립트 같은 위험한 태그는 빠져요)</small><textarea id="n_b">${esc(cur ? bodyText(cur.b) : "")}</textarea></label>
         <div class="nimg"><div class="btn-row"><label class="btn btn-ghost btn-sm file-btn">사진 넣기<input type="file" accept="image/*" id="nFile" /></label><button type="button" class="btn btn-ghost btn-sm" id="nPaste">복사한 사진 붙여넣기</button><span class="tiny" id="nInfo">글쓴 자리(커서 위치)에 사진이 들어가요</span></div><div class="nthumbs" id="nThumbs"></div></div>`}`,
         `<button class="btn btn-ghost" id="nCancel">취소</button><button class="btn btn-main" id="nDone">${isNew ? "추가하기" : "완료"}</button>`);
       if (!html) {
