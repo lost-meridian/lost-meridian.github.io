@@ -535,3 +535,12 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .lmn-name span{font-size:44px}
 .lmn-ph b{font-size:24px}
 @media(max-width:560px){.lmn-name span{font-size:38px}.lmn-ph b{font-size:22px}}
+
+/* 30. 공지 카드: PC는 그림 칸을 더 넓게(아래쪽만 살짝 잘림), 본문 글씨 한 단계 더 작게 / 소식 "공지" 분류 배지 또렷하게 */
+@media(min-width:601px){.lmn.port{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.lmn.port .lmn-hero{aspect-ratio:3/4!important}}
+.lmn-quote{font-size:13px}
+.lmn-ph span{font-size:12px}
+.lmn-row>b{font-size:11.5px}.lmn-row>span{font-size:12.5px}
+.lmn-desc{font-size:12.5px;line-height:1.8}
+@media(max-width:560px){.lmn-quote{font-size:12.5px}.lmn-row>b{font-size:11px}.lmn-row>span{font-size:12px}.lmn-desc{font-size:12.5px}}
+.tag.c0,.bn-i .tag.c0,.nrow .tag.c0,.art .tag.c0{background:var(--wine)!important;color:#fff!important}
