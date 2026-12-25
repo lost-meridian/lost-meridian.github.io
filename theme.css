@@ -510,3 +510,16 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 @media(max-width:600px){.lmn.port{grid-template-columns:minmax(0,1fr)}.lmn.port .lmn-hero{aspect-ratio:4/5;min-height:0}.lmn.port .lmn-hero::after{background:linear-gradient(180deg,transparent 75%,#ffffffb3)}.lmn.port .lmn-body{padding:18px 16px 20px}@keyframes lmnSnow{0%{opacity:0;transform:translate(0,0)}10%{opacity:.95}90%{opacity:.9}100%{opacity:0;transform:translate(var(--sx,18px),520px)}}}
 @media(max-width:560px){.lmn-body{padding:16px 16px 18px}.lmn-name span{font-size:36px}.lmn-tag{left:14px;bottom:12px;font-size:11px}.lmn-info{grid-template-columns:100px minmax(0,1fr)}.lmn-desc{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.lmn *,.lmn::before,.lmn-btns,.lmn-row>b,.lmn-row>span,.lmn-ph,.lmn-desc,.lmn-caret{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}.lmn-line{width:86px}.lmn-shine,.lmn::before,.lmn-snow{display:none}}
+
+/* 27. 공지 카드 보정: 사진이 칸 밖으로 넘치지 않게(소식 본문 img 기본값 덮어쓰기), 팝업 윗선이 항상 위, 글씨 한 단계 작게 */
+.art .bd .ahtml .lmn-hero img{height:100%!important;max-width:none}
+.lmn-hero{contain:paint}
+.lmn.port .lmn-body{position:relative;z-index:1;background:#fff}
+.mb:has(.art){box-shadow:none!important}
+.mb:has(.art)::before{content:"";position:sticky;top:0;z-index:20;display:block;height:4px;margin-bottom:-4px;background:var(--wine)}
+.lmn-name span{font-size:38px}
+.lmn-quote{font-size:14px}
+.lmn-ph b{font-size:21px}.lmn-ph span{font-size:12.5px}
+.lmn-row>b{font-size:12px}.lmn-row>span{font-size:13px}
+.lmn-desc{font-size:13.5px;line-height:1.8}
+@media(max-width:560px){.lmn-name span{font-size:31px}.lmn-quote{font-size:13px}.lmn-ph b{font-size:19px}.lmn-row>b{font-size:11.5px}.lmn-row>span{font-size:12.5px}.lmn-desc{font-size:13px}}
