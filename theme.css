@@ -544,3 +544,7 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .lmn-desc{font-size:12.5px;line-height:1.8}
 @media(max-width:560px){.lmn-quote{font-size:12.5px}.lmn-row>b{font-size:11px}.lmn-row>span{font-size:12px}.lmn-desc{font-size:12.5px}}
 .tag.c0,.bn-i .tag.c0,.nrow .tag.c0,.art .tag.c0{background:var(--wine)!important;color:#fff!important}
+
+/* 31. 그림 칸이 카드 가로를 꽉 채우게: 비율 있는 칸이 그리드에서 줄어들던 것 막음 (폰 4:5, PC 3:4, 위쪽 기준) */
+.lmn.port .lmn-hero{width:100%!important;justify-self:stretch!important;align-self:start!important;height:auto!important}
+@media(max-width:600px){.lmn.port .lmn-hero{aspect-ratio:4/5!important}}
