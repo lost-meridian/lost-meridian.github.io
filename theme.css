@@ -430,6 +430,6 @@ html[lang] .mapc svg path[fill="#FCF5E1"]{fill:#fff}
 html[lang] .tvA{background-color:#e9ecf4!important}
 html[lang] .lf,html[lang] .box2 p{background:#e9ecf4!important;box-shadow:none!important}
 
-/* 24. 배너 이름 줄이 한글이면: 넓은 자간·대문자 영문 글꼴 대신 Pretendard, 좁은 자간 */
-.bcap em.ko{font-family:'Pretendard Variable',Pretendard,sans-serif!important;font-weight:600!important;font-size:clamp(13px,1.2vw,16px)!important;letter-spacing:-.01em!important;text-transform:none!important;margin-right:0!important}
-@media(max-width:560px){.bcap em.ko{font-size:12.5px!important}}
+/* 24. 배너 이름 줄이 한글이면: 넓은 자간·대문자 영문 글꼴 대신 Pretendard 굵게, 자간 살짝 마이너스 */
+.bcap em.ko{font-family:'Pretendard Variable',Pretendard,sans-serif!important;font-weight:800!important;font-size:clamp(14px,1.3vw,18px)!important;letter-spacing:-.02em!important;text-transform:none!important;margin-right:0!important;opacity:1!important;color:#fff!important}
+@media(max-width:560px){.bcap em.ko{font-size:13.5px!important}}
