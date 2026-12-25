@@ -104,5 +104,5 @@ header.top { background: rgba(255,255,255,.94); box-shadow: 0 1px 0 var(--line),
 .pv.mo .cap b { font-size: 1.15rem; }
 
 /* 배너 미리보기 이름 줄이 한글이면 Pretendard 굵게, 자간 살짝 마이너스 (사이트 theme.css 24절과 같음) */
-.pv .cap span.ko { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-weight: 800; font-size: .8rem; letter-spacing: -.02em; text-transform: none; opacity: 1; }
+.pv .cap span.ko { font-family: 'Pretendard Variable', Pretendard, sans-serif; font-weight: 500; font-size: .8rem; letter-spacing: -.02em; text-transform: none; opacity: 1; }
 .pv.mo .cap span.ko { font-size: .72rem; }

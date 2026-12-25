@@ -559,3 +559,11 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .art .bd .ahtml .lmn.port .lmn-hero img,.lmn.port .lmn-hero img{position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain;transform-origin:50% 0}
 .lmn.port .lmn-body{align-self:center}
 @media(min-width:601px){.lmn.port{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* 34. 세로 그림 공지 카드를 그리드 대신 블록·플렉스로: 그리드가 그림 칸 높이를 실제보다 낮게 잡아 아래 글이 그림을 덮던 문제
+   폰(600px 이하): 그림 전체 → 아래 글 / PC: 왼쪽 반 그림 전체, 오른쪽 글 세로 가운데 */
+.lmn.port{display:block!important}
+.lmn.port .lmn-hero{display:block}
+@media(min-width:601px){.lmn.port{display:flex!important;align-items:center}.lmn.port .lmn-hero{flex:0 0 50%;max-width:50%;align-self:flex-start!important}.lmn.port .lmn-body{flex:1 1 0;min-width:0;align-self:center}}
+/* 배너 이름 아래 한글 문구: 굵기 보통으로 (자간은 그대로) */
+.bcap em.ko{font-weight:500!important}
