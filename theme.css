@@ -551,3 +551,11 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 
 /* 32. 폰: 그림 원본 비율(832×1216) 그대로 전체 보이게 */
 @media(max-width:600px){.lmn.port .lmn-hero{aspect-ratio:832/1216!important}.lmn.port .lmn-hero img{transform-origin:50% 0}}
+
+/* 33. 세로 그림 칸: 비율 지정(aspect-ratio)을 빼고 그림 자체 높이로 칸이 정해지게 (그리드에서 비율 계산이 틀어지던 문제)
+   폰: 가로 꽉 차게 원본 전체 / PC: 왼쪽 칸에 원본 전체, 빈 공간 없이, 오른쪽 글은 세로 가운데 */
+.lmn.port{align-items:start!important}
+.lmn.port .lmn-hero{aspect-ratio:auto!important;min-height:0!important;height:auto!important;width:100%!important;align-self:start!important}
+.art .bd .ahtml .lmn.port .lmn-hero img,.lmn.port .lmn-hero img{position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain;transform-origin:50% 0}
+.lmn.port .lmn-body{align-self:center}
+@media(min-width:601px){.lmn.port{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
