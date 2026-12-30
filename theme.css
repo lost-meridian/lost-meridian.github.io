@@ -630,3 +630,6 @@ body:has(.md:not([hidden])) .btabs .on s{animation-play-state:paused}
 
 /* 42. 배너 닉네임 한 단계 작게 (전 38~84px) */
 .bcap b{font-size:clamp(32px,5vw,70px)!important}
+
+/* 43. 소식 창 안 스크롤이 뒤 페이지로 번지지 않게 */
+.md,.mb{overscroll-behavior:contain}
