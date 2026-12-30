@@ -577,3 +577,37 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 /* 37. 배너 이름 아래 한글 소개글 살짝 작게 */
 .bcap em.ko{font-size:clamp(13px,1.15vw,16px)!important}
 @media(max-width:560px){.bcap em.ko{font-size:12.5px!important}}
+
+/* 38. 공지 카드 아래 설정 칸 (.lmx): 위(닉네임·표·소개) / 아래(가이드·목록·끝 표시) */
+.lmx{margin:22px 0 0;background:#fff;color:#3d4056;opacity:0;transform:translateY(10px);animation:lmnUp .7s 3.4s ease-out forwards}
+.lmx-b{animation-delay:4.2s}
+.lmx-strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px;border-bottom:1px solid #0d10261f;font:italic 600 11px/1.4 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#6b6f86}
+.lmx-sec{padding:26px 22px 8px}
+.lmx-ey{font:italic 600 11.5px/1 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#9D3645}
+.lmx-gap{margin-top:34px}
+.lmx-nm{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:10px}
+.lmx-nm b{font:800 30px/1.15 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.03em;color:#0d1026}
+.lmx-nm em{font:italic 600 15px/1 'Chakra Petch',sans-serif;letter-spacing:.14em;color:#9D3645}
+.lmx-role{margin-top:8px;padding-bottom:10px;border-bottom:1.5px solid #0d1026;font-size:12.5px;color:#6b6f86}
+.lmx-tb>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid #0d10261a;font-size:13px;opacity:0;transform:translateX(-8px);animation:lmnIn .5s calc(3.7s + var(--i,0) * 120ms) ease-out forwards}
+.lmx-tb b{font-weight:500;color:#6b6f86}.lmx-tb span{min-width:0;overflow-wrap:anywhere;font-weight:600;color:#0d1026}
+.lmx-h{margin:10px 0 10px;font-size:18px;font-weight:800;letter-spacing:-.03em;color:#0d1026}
+.lmx-p{margin:0 0 12px!important;font-size:13.5px;line-height:1.9}.lmx-p b{font-weight:800;color:#0d1026}
+.lmx-b .lmx-sec{border-top:1px solid #0d10261f;padding-top:30px}
+.lmx-gd{display:flex;align-items:center;gap:12px}
+.lmx-badge{padding:5px 18px 5px 14px;background:#0d1026;color:#F7E7B2;font:italic 600 12px/1.2 'Chakra Petch',sans-serif;letter-spacing:.3em;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.lmx-sub{font:italic 600 12px/1 'Chakra Petch',sans-serif;letter-spacing:.3em;color:#9D3645}
+.lmx-big{margin-top:16px;font-size:22px;font-weight:800;line-height:1.45;letter-spacing:-.04em;color:#0d1026}
+.lmx-big span{color:#9D3645}.lmx-big small{font-size:14px;font-weight:600;letter-spacing:0;color:#9D3645}
+.lmx-tri{display:flex;gap:6px;margin:16px 0 22px}.lmx-tri i{height:4px;transform:skewX(-30deg)}.lmx-tri i:nth-child(1){width:52px;background:#9D3645}.lmx-tri i:nth-child(2){width:14px;background:#D9707F}.lmx-tri i:nth-child(3){width:10px;background:#F7E7B2}
+.lmx-list{list-style:none;margin:0 0 6px!important;padding:0!important}
+.lmx-list li{position:relative;margin:0 0 18px;padding-left:28px;font-size:13.5px;line-height:1.9;opacity:0;transform:translateY(6px);animation:lmnUp .5s calc(4.5s + var(--i,0) * 150ms) ease-out forwards}
+.lmx-list li::before{content:"✦";position:absolute;left:2px;top:0;color:#9D3645;font-size:14px}
+.lmx-list b{font-weight:800;color:#0d1026}
+.lmx-end{display:flex;align-items:center;gap:14px;margin:26px 0 22px}
+.lmx-blk{display:flex;gap:0;flex:none;border:1px solid #9D3645}.lmx-blk i{width:10px;height:8px;background:#9D3645}.lmx-blk i:nth-child(2),.lmx-blk i:nth-child(4){background:#fff;width:6px}
+.lmx-end span{flex:none;font:italic 600 11px/1 'Chakra Petch',sans-serif;letter-spacing:.32em;color:#6b6f86}
+.lmx-rule{flex:1;height:1px;background:#0d10262e}
+.lmx-foot{margin-top:10px;padding:16px 22px;background:#f1f1f6;text-align:center;font:italic 600 10.5px/1.6 'Chakra Petch',sans-serif;letter-spacing:.3em;color:#6b6f86}
+@media(max-width:560px){.lmx-strip{padding:12px 16px;letter-spacing:.24em}.lmx-sec{padding:24px 16px 6px}.lmx-nm b{font-size:27px}.lmx-tb>div{grid-template-columns:92px minmax(0,1fr);font-size:12.5px}.lmx-big{font-size:20px}.lmx-list li{font-size:13px}.lmx-p{font-size:13px}.lmx-foot{letter-spacing:.2em}}
+@media(prefers-reduced-motion:reduce){.lmx,.lmx-tb>div,.lmx-list li{animation:none!important;opacity:1!important;transform:none!important}}
