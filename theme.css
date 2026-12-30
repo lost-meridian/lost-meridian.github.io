@@ -640,4 +640,4 @@ body:has(.md:not([hidden])) .btabs .on s{animation-play-state:paused}
 
 /* 45. 한글 닉네임 왼쪽 끝을 PLAYER PROFILE 줄에 픽셀 맞춤(글자 옆 여백+기울임만큼 당김), 스크립트 못 탄 경우도 한글은 대체 글꼴 가짜 기울임 없이 */
 .lmn-name span{font-family:'Chakra Petch','Pretendard Variable',Pretendard,sans-serif!important}
-.lmn-name span.ko{margin-left:-.085em!important;transform:skewX(-8deg)!important;transform-origin:0 50%!important}
+.lmn-name span.ko{margin-left:-.03em!important;transform:skewX(-8deg)!important;transform-origin:0 50%!important}
