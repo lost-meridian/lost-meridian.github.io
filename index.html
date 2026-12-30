@@ -1015,7 +1015,7 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261230e"><style>
+<link rel="stylesheet" href="theme.css?v=20261230f"><style>
 /* OST: 동그란 음표 버튼이 캡슐로 늘어나는 플레이어 */
 .ostw{position:fixed;right:16px;bottom:20px;z-index:60;display:flex;align-items:center;padding:0;background:transparent;border-radius:999px;font-family:Pretendard,sans-serif;transition:background .25s,box-shadow .25s}
 .ost-open .ostw{background:#fff;box-shadow:0 8px 22px -8px #0d102655,inset 0 0 0 1px #0d102614}
@@ -1227,7 +1227,7 @@ $$('.filters button').forEach(function(b){b.onclick=function(){$$('.filters butt
 $$('.rsw').forEach(function(w){var bs=w.querySelectorAll('.roles button'),ps=w.querySelectorAll('.rolep');bs.forEach(function(b,i){b.onclick=function(){bs.forEach(function(x){x.classList.toggle('on',x===b)});ps.forEach(function(p,k){p.hidden=k!=i})}})});
 /* modal */
 var md=$('.md'),mc=$('.mc'),back=null,gi=0; var lmY=0,lmL=false;function lmLock(){if(lmL)return;lmL=true;lmY=scrollY||document.documentElement.scrollTop;var B=document.body.style;document.documentElement.style.overflow='hidden';B.overflow='hidden';B.position='fixed';B.top=-lmY+'px';B.left='0';B.right='0';B.width='100%'}function lmUnlock(){if(!lmL)return;lmL=false;var B=document.body.style;document.documentElement.style.overflow='';B.overflow='';B.position='';B.top='';B.left='';B.right='';B.width='';window.scrollTo(0,lmY)}
-function open(h){mc.innerHTML=h;md.hidden=false;lmLock();$('.mb').scrollTop=0}
+function open(h){mc.innerHTML=h;try{mc.querySelectorAll('.lmn-name span,.lmn-ph b').forEach(function(x){if(/[\u3131-\u318e\uac00-\ud7a3]/.test(x.textContent))x.classList.add('ko')})}catch(e){}md.hidden=false;lmLock();$('.mb').scrollTop=0}
 function shut(){md.hidden=true;lmUnlock();if(history.state&&history.state.m){back=null;try{history.back()}catch(e){}return}if(back!=null){var b=back;back=null;CUR=b.replace('#','');setHash(b,'replace')}}
 md.addEventListener('click',function(e){if(e.target===md||e.target.closest('.mx'))shut()});
 addEventListener('keydown',function(e){if(md.hidden)return;if(e.key=='Escape')shut();if(e.key=='ArrowRight')gal(gi+1);if(e.key=='ArrowLeft')gal(gi-1)});
