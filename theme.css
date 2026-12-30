@@ -637,3 +637,7 @@ body:has(.md:not([hidden])) .btabs .on s{animation-play-state:paused}
 /* 44. 공지 카드 큰 닉네임이 한글이면: 영문 글꼴(Chakra)에 한글이 없어 대체 글꼴+가짜 기울임이 되며 자간이 벌어지고 앞이 밀림 → Pretendard 굵게, 자간 좁게, 왼쪽 아래 기준으로 살짝 기울여 줄 맞춤 */
 .lmn-name span.ko{font-family:'Pretendard Variable',Pretendard,sans-serif!important;font-style:normal!important;font-weight:800!important;letter-spacing:-.04em!important;transform:skewX(-9deg);transform-origin:0 100%;padding-right:.08em}
 .lmn-ph b.ko{font-family:'Pretendard Variable',Pretendard,sans-serif!important;font-style:normal!important;font-weight:800!important;letter-spacing:-.03em!important}
+
+/* 45. 한글 닉네임 왼쪽 끝을 PLAYER PROFILE 줄에 픽셀 맞춤(글자 옆 여백+기울임만큼 당김), 스크립트 못 탄 경우도 한글은 대체 글꼴 가짜 기울임 없이 */
+.lmn-name span{font-family:'Chakra Petch','Pretendard Variable',Pretendard,sans-serif!important}
+.lmn-name span.ko{margin-left:-.085em!important;transform:skewX(-8deg)!important;transform-origin:0 50%!important}
