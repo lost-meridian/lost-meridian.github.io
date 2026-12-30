@@ -1015,7 +1015,7 @@ body{color:#4a4d63}p{line-height:1.75}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
-<link rel="stylesheet" href="theme.css?v=20261230b"><style>
+<link rel="stylesheet" href="theme.css?v=20261230c"><style>
 /* OST: 동그란 음표 버튼이 캡슐로 늘어나는 플레이어 */
 .ostw{position:fixed;right:16px;bottom:20px;z-index:60;display:flex;align-items:center;padding:0;background:transparent;border-radius:999px;font-family:Pretendard,sans-serif;transition:background .25s,box-shadow .25s}
 .ost-open .ostw{background:#fff;box-shadow:0 8px 22px -8px #0d102655,inset 0 0 0 1px #0d102614}
@@ -1204,7 +1204,7 @@ function go(i){if(!SL.length)return;var n=SL.length;clearTimeout(snapT);
 if(n>1&&i>=n&&cur===n-1){cur=0;pos=n;place(n,true);snapT=setTimeout(function(){pos=0;place(0,false)},650)}
 else if(n>1&&i<0&&cur===0){place(n,false);cur=n-1;pos=n-1;place(pos,true)}
 else{cur=((i%n)+n)%n;pos=cur;place(pos,true)}
-SL.forEach(function(s,j){s.classList.toggle('on',j==cur)});TB.forEach(function(t,j){t.classList.remove('on');if(j==cur){void t.offsetWidth;t.classList.add('on')}});clearTimeout(tm);if(SL.length>1)tm=setTimeout(function(){go(cur+1)},6000)}
+SL.forEach(function(s,j){s.classList.toggle('on',j==cur)});TB.forEach(function(t,j){t.classList.remove('on');if(j==cur){void t.offsetWidth;t.classList.add('on')}});clearTimeout(tm);if(SL.length>1)tm=setTimeout(function nx(){var m=document.querySelector('.md');if(m&&!m.hidden){tm=setTimeout(nx,800);return}go(cur+1)},6000)}
 var sx=null,moved=false;vp.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;moved=false},{passive:true});vp.addEventListener('touchend',function(e){if(sx==null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40){moved=true;go(cur+(d<0?1:-1))}sx=null});
 vp.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
 addEventListener('resize',lay);bnrBuild(C.banners);

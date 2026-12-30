@@ -619,3 +619,11 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 .lmn-scan{position:absolute;left:0;right:0;top:-14%;height:14%;background:linear-gradient(180deg,#0000,#8fa2ff2e 70%,#c9d3ff80 92%,#0000);z-index:1;pointer-events:none;animation:lmnScanY 5.5s 1.4s linear infinite}
 @keyframes lmnScanY{0%{transform:translateY(0)}55%,100%{transform:translateY(820%)}}
 @media(prefers-reduced-motion:reduce){.lmn-px,.lmn-scan{display:none}}
+
+/* 39. 공지 카드 금빛 불티 (.lmn-ember): 아래에서 위로 떠오르는 작은 금빛 입자. 눈(.lmn-snow) 대신 씀 */
+.lmn-ember{position:absolute;bottom:-8px;left:var(--x,50%);width:var(--s,4px);height:var(--s,4px);border-radius:50%;background:#ffe2a0;box-shadow:0 0 6px #ffc35acc,0 0 14px #ff9a3a8c;opacity:0;z-index:2;pointer-events:none;animation:lmnEmber var(--d,6s) cubic-bezier(.3,.6,.5,1) var(--w,0s) infinite}
+@keyframes lmnEmber{0%{opacity:0;transform:translate(0,0) scale(1)}8%{opacity:1}35%{transform:translate(calc(var(--sx,10px) * -.6),-200px) scale(.9)}70%{opacity:.8}100%{opacity:0;transform:translate(var(--sx,10px),-520px) scale(.35)}}
+@media(prefers-reduced-motion:reduce){.lmn-ember{display:none}}
+
+/* 41. 소식 창이 열려 있는 동안 뒤 배너 진행 막대도 멈춤 (배너 넘김은 index.html 스크립트에서 멈춤) */
+body:has(.md:not([hidden])) .btabs .on s{animation-play-state:paused}
