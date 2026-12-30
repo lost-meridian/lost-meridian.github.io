@@ -627,3 +627,6 @@ a.lm-btn.shine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:
 
 /* 41. 소식 창이 열려 있는 동안 뒤 배너 진행 막대도 멈춤 (배너 넘김은 index.html 스크립트에서 멈춤) */
 body:has(.md:not([hidden])) .btabs .on s{animation-play-state:paused}
+
+/* 42. 배너 닉네임 한 단계 작게 (전 38~84px) */
+.bcap b{font-size:clamp(32px,5vw,70px)!important}
